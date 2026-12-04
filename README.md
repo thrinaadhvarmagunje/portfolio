@@ -12,7 +12,7 @@ Full-stack personal portfolio built with **FastAPI**, **PostgreSQL**, **SQLAlche
   - Optional GitHub source repository link
 - **Edit & Delete Projects**: Manage existing and upcoming projects directly from the UI when signed in as Admin.
 - **Database-Backed Contact Form & Inbox**: Visitor messages submitted in the **Get In Touch** section are saved in PostgreSQL (`contact_messages`) and viewable via the Admin **Inbox** modal.
-- **Local Resume Download**: Serves `GUNJE_THRINAADH_VARMA_RESUME_06_06_2026.pdf` directly from `/resume`.
+- **Local Resume Download**: Serves `THRINAADH_VARMA_GUNJE_RESUME.pdf` directly from `/resume` (or any updated PDF uploaded in Admin mode).
 
 ## One-Click Deploy on Render (FastAPI + PostgreSQL)
 

@@ -54,4 +54,4 @@ ALLOWED_ROOT_MEDIA: set[str] = {
     "project6.jpg",
     "project7.jpeg",
 }
-RESUME_FILENAME: str = "GUNJE_THRINAADH_VARMA_RESUME_06_06_2026.pdf"
+RESUME_FILENAME: str = "THRINAADH_VARMA_GUNJE_RESUME.pdf"

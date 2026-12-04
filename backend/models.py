@@ -61,20 +61,27 @@ class PortfolioProfile(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, default=1)
     full_name: Mapped[str] = mapped_column(
-        String(150), nullable=False, default="Gunje Thrinaadh Varma"
+        String(150), nullable=False, default="Thrinaadh Varma Gunje"
     )
     status_badge: Mapped[str] = mapped_column(
-        String(180), nullable=False, default="Final-Year B.Tech CSE • AI/ML Engineer"
+        String(180),
+        nullable=False,
+        default="AI/ML Engineer • LLM & LangGraph • Python Full Stack",
     )
     headline: Mapped[str] = mapped_column(
         String(280),
         nullable=False,
-        default="Building intelligent, production-ready Machine Learning, Computer Vision, and Generative AI systems.",
+        default="AI/ML Engineer, LLM & LangChain/LangGraph Developer, and Python Full Stack Developer.",
     )
     bio: Mapped[str] = mapped_column(
         Text,
         nullable=False,
-        default="Final-year Computer Science student at IIIT Ongole (RGUKT) focused on transforming complex data and neural architectures into scalable real-world applications.",
+        default=(
+            "Computer Science undergraduate with 3+ industry internships building production-grade AI/ML systems "
+            "in LLM applications, computer vision, predictive maintenance, and generative AI. Hands-on with LangChain, "
+            "LangGraph, RAG, vector search, prompt engineering, and agentic workflows — backed by 4+ end-to-end "
+            "projects (~90% model accuracy), a published research paper, and 100+ LeetCode problems solved."
+        ),
     )
     profile_image_url: Mapped[str | None] = mapped_column(
         String(500), nullable=True, default="/media/profile1.jpeg"
@@ -84,7 +91,7 @@ class PortfolioProfile(Base):
     resume_filename: Mapped[str] = mapped_column(
         String(255),
         nullable=False,
-        default="GUNJE_THRINAADH_VARMA_RESUME_06_06_2026.pdf",
+        default="THRINAADH_VARMA_GUNJE_RESUME.pdf",
     )
     resume_bytes: Mapped[bytes | None] = mapped_column(LargeBinary, nullable=True)
     updated_at: Mapped[datetime | None] = mapped_column(
