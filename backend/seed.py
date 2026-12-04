@@ -3,7 +3,7 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from backend.models import Project
+from backend.models import Experience, PortfolioProfile, Project
 
 EXISTING_PROJECTS = [
     {
@@ -106,3 +106,75 @@ def seed_existing_projects(db: Session) -> None:
     for item in EXISTING_PROJECTS:
         db.add(Project(**item))
     db.commit()
+
+
+EXISTING_EXPERIENCES = [
+    {
+        "entry_type": "Internship",
+        "role": "AI / ML Intern",
+        "organization": "Infosys Springboard",
+        "subtitle": "Predictive Maintenance & Time-Series Modeling",
+        "location": "Remote",
+        "period": "Aug 2025 – Present",
+        "highlights": (
+            "Designing and developing an AI-based predictive maintenance system capable of estimating the "
+            "Remaining Useful Life (RUL) of industrial machinery using multivariate time-series sensor data, "
+            "prototyped on the NASA CMAPSS dataset for turbines, pumps, and motors."
+        ),
+        "is_current": True,
+        "display_order": 1,
+    },
+    {
+        "entry_type": "Internship",
+        "role": "AI & ML Intern",
+        "organization": "Edunet Foundation",
+        "subtitle": "In Collaboration with IBM SkillsBuild & AICTE",
+        "location": "Remote",
+        "period": "Jun 2025 – Aug 2025",
+        "highlights": (
+            "Built AI/ML mini-projects using Python, NumPy, Pandas, and Scikit-learn.\n"
+            "Gained hands-on experience in model evaluation and deployment fundamentals."
+        ),
+        "is_current": False,
+        "display_order": 2,
+    },
+    {
+        "entry_type": "Internship",
+        "role": "AI / ML Intern",
+        "organization": "Null Class Edtech Pvt. Ltd.",
+        "subtitle": "Applied Machine Learning",
+        "location": "Remote",
+        "period": "Mar 2025 – May 2025",
+        "highlights": "Worked remotely on practical AI/ML systems and deployment-ready model pipelines.",
+        "is_current": False,
+        "display_order": 3,
+    },
+    {
+        "entry_type": "Internship",
+        "role": "ML Intern",
+        "organization": "Teachnook",
+        "subtitle": "IIT Roorkee Mentorship",
+        "location": "Remote",
+        "period": "Jun 2024 – Aug 2024",
+        "highlights": (
+            "Built classification and collaborative recommendation models.\n"
+            "Developed GAN-based generative image prototypes under IIT mentorship."
+        ),
+        "is_current": False,
+        "display_order": 4,
+    },
+]
+
+
+def seed_profile_and_experiences(db: Session) -> None:
+    """Create the default profile row and seed existing internships if empty."""
+    profile = db.get(PortfolioProfile, 1)
+    if profile is None:
+        db.add(PortfolioProfile(id=1))
+        db.commit()
+
+    has_exp = db.execute(select(Experience.id).limit(1)).first()
+    if has_exp is None:
+        for exp in EXISTING_EXPERIENCES:
+            db.add(Experience(**exp))
+        db.commit()

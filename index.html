@@ -18,14 +18,26 @@
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
-  <div class="bg-ambient" aria-hidden="true"></div>
+  <!-- Cinematic Scroll Progress Bar -->
+  <div class="scroll-progress-track" aria-hidden="true">
+    <div id="scrollProgress" class="scroll-progress-bar"></div>
+  </div>
+
+  <!-- Interactive Neural Constellation Canvas & Ambient Layers -->
+  <canvas id="neuralCanvas" class="neural-canvas" aria-hidden="true"></canvas>
+  <div class="cyber-grid-bg" aria-hidden="true"></div>
+  <div class="bg-ambient" aria-hidden="true">
+    <div class="orb orb-1" data-parallax="0.08"></div>
+    <div class="orb orb-2" data-parallax="-0.06"></div>
+    <div class="orb orb-3" data-parallax="0.05"></div>
+  </div>
 
   <!-- Navigation -->
   <header id="navbar" class="navbar">
     <div class="container nav-inner">
       <a href="#home" class="brand">
         <span class="brand-badge">TV</span>
-        <span class="brand-name">Thrinaadh Varma</span>
+        <span id="navBrandName" class="brand-name">Thrinaadh Varma</span>
       </a>
 
       <button
@@ -44,11 +56,15 @@
           <li><a href="#skills">Skills</a></li>
           <li><a href="#services">Expertise</a></li>
           <li><a href="#projects">Projects</a></li>
-          <li><a href="#experience">Experience</a></li>
+          <li><a href="#experience">Career</a></li>
           <li><a href="#contact">Contact</a></li>
         </ul>
 
         <div class="nav-actions">
+          <button id="editProfileBtn" class="btn btn-ghost btn-sm hidden" type="button" title="Edit Profile, Photo & Resume">
+            <i class="fa-solid fa-user-pen"></i>
+            <span>Profile &amp; Resume</span>
+          </button>
           <button id="inboxBtn" class="btn btn-ghost btn-sm hidden" type="button" title="Contact Messages">
             <i class="fa-regular fa-envelope"></i>
             <span>Inbox</span>
@@ -58,7 +74,7 @@
             <i class="fa-solid fa-lock"></i>
             <span>Admin</span>
           </button>
-          <a href="/resume" class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer">
+          <a id="resumeDownloadLink" href="/resume" class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer">
             <i class="fa-solid fa-download"></i>
             <span>Resume</span>
           </a>
@@ -72,21 +88,21 @@
     <section id="home" class="hero">
       <div class="container hero-grid">
         <div class="hero-content">
-          <div class="status-pill">
+          <div class="status-pill hero-anim" style="--hero-delay: 0.05s">
             <span class="status-dot"></span>
-            <span>Final-Year B.Tech CSE &bull; AI/ML Engineer</span>
+            <span id="heroStatusBadge">Final-Year B.Tech CSE &bull; AI/ML Engineer</span>
           </div>
-          <h1>
-            Hi, I'm <span class="gradient-text">Gunje Thrinaadh Varma</span>
+          <h1 class="hero-anim" style="--hero-delay: 0.14s">
+            Hi, I'm <span id="heroFullName" class="gradient-text">Gunje Thrinaadh Varma</span>
           </h1>
-          <p class="hero-subtitle">
+          <p id="heroHeadline" class="hero-subtitle hero-anim" style="--hero-delay: 0.24s">
             Building intelligent, production-ready Machine Learning, Computer Vision, and Generative AI systems.
           </p>
-          <p class="hero-description">
+          <p id="heroBio" class="hero-description hero-anim" style="--hero-delay: 0.34s">
             Final-year Computer Science student at IIIT Ongole (RGUKT) focused on transforming complex data and neural architectures into scalable real-world applications.
           </p>
 
-          <div class="hero-cta">
+          <div class="hero-cta hero-anim" style="--hero-delay: 0.44s">
             <a href="#projects" class="btn btn-primary">
               <span>Explore Projects</span>
               <i class="fa-solid fa-arrow-right"></i>
@@ -106,15 +122,15 @@
             </a>
           </div>
 
-          <div class="hero-metrics">
+          <div class="hero-metrics hero-anim" style="--hero-delay: 0.54s">
             <div class="metric-item">
               <strong id="projectCountMetric">8+</strong>
               <span>AI / ML Projects</span>
             </div>
             <div class="metric-divider"></div>
             <div class="metric-item">
-              <strong>4</strong>
-              <span>Industry Internships</span>
+              <strong id="experienceCountMetric">4</strong>
+              <span>Jobs &amp; Internships</span>
             </div>
             <div class="metric-divider"></div>
             <div class="metric-item">
@@ -124,23 +140,60 @@
           </div>
         </div>
 
-        <div class="hero-visual">
-          <div class="portrait-frame">
-            <img src="/media/profile1.jpeg" alt="Gunje Thrinaadh Varma portrait" />
-            <div class="portrait-badge">
-              <i class="fa-solid fa-brain"></i>
-              <span>ML &bull; Vision &bull; FastAPI</span>
+        <div class="hero-visual hero-anim" style="--hero-delay: 0.25s" data-parallax="-0.03">
+          <div class="hud-orbit-wrap">
+            <svg class="hud-ring hud-ring-outer" viewBox="0 0 420 420" aria-hidden="true">
+              <circle cx="210" cy="210" r="198" stroke="url(#ringGrad1)" stroke-width="1.5" stroke-dasharray="12 10 4 10" fill="none" />
+              <defs>
+                <linearGradient id="ringGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#34d399" stop-opacity="0.7" />
+                  <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.2" />
+                </linearGradient>
+              </defs>
+            </svg>
+            <svg class="hud-ring hud-ring-inner" viewBox="0 0 380 380" aria-hidden="true">
+              <circle cx="190" cy="190" r="178" stroke="rgba(56, 189, 248, 0.3)" stroke-width="1" stroke-dasharray="40 16" fill="none" />
+            </svg>
+
+            <div class="portrait-frame">
+              <img id="heroProfileImg" src="/api/profile/image" alt="Gunje Thrinaadh Varma portrait" />
+              <button
+                id="portraitEditBtn"
+                class="portrait-edit-btn hidden"
+                type="button"
+                title="Change profile photo or resume"
+              >
+                <i class="fa-solid fa-camera"></i>
+              </button>
+              <div class="portrait-badge">
+                <i class="fa-solid fa-brain"></i>
+                <span>ML &bull; Vision &bull; FastAPI</span>
+              </div>
+            </div>
+
+            <div class="floating-hud-chip hud-top-left">
+              <i class="fa-solid fa-wave-square"></i>
+              <span>Deep Learning</span>
+            </div>
+            <div class="floating-hud-chip hud-bottom-right">
+              <i class="fa-solid fa-database"></i>
+              <span>FastAPI + PostgreSQL</span>
             </div>
           </div>
         </div>
       </div>
+
+      <a href="#about" class="scroll-cue" aria-label="Scroll to About section">
+        <span class="scroll-cue-mouse"><span class="scroll-cue-wheel"></span></span>
+        <span>Scroll to explore</span>
+      </a>
     </section>
 
     <!-- About Section -->
     <section id="about" class="section">
       <div class="container">
-        <div class="section-header">
-          <span class="section-eyebrow">Background</span>
+        <div class="section-header" data-reveal="fade-up">
+          <span class="section-eyebrow">Chapter 01 &bull; Background</span>
           <h2 class="section-title">About Me</h2>
           <p class="section-subtitle">
             Passionate about Artificial Intelligence and Machine Learning with hands-on experience building predictive models, computer vision pipelines, and interactive deployments.
@@ -148,7 +201,7 @@
         </div>
 
         <div class="about-grid">
-          <article class="panel">
+          <article class="panel spotlight-card" data-reveal="slide-right">
             <div class="panel-title">
               <i class="fa-solid fa-graduation-cap"></i>
               <h3>Education</h3>
@@ -181,7 +234,7 @@
             </ul>
           </article>
 
-          <article class="panel">
+          <article class="panel spotlight-card" data-reveal="slide-left">
             <div class="panel-title">
               <i class="fa-solid fa-certificate"></i>
               <h3>Certifications</h3>
@@ -224,50 +277,93 @@
     <!-- Skills Section -->
     <section id="skills" class="section section-alt">
       <div class="container">
-        <div class="section-header">
-          <span class="section-eyebrow">Tech Stack</span>
+        <div class="section-header" data-reveal="fade-up">
+          <span class="section-eyebrow">Chapter 02 &bull; Tech Stack</span>
           <h2 class="section-title">Technical Skills</h2>
         </div>
 
-        <div class="skills-grid">
-          <div class="skill-card"><i class="fa-brands fa-python"></i><span>Python</span></div>
-          <div class="skill-card"><i class="fa-solid fa-code"></i><span>C</span></div>
-          <div class="skill-card"><i class="fa-brands fa-java"></i><span>Java</span></div>
-          <div class="skill-card"><i class="fa-brands fa-html5"></i><span>HTML &amp; CSS</span></div>
-          <div class="skill-card"><i class="fa-solid fa-database"></i><span>SQL &amp; PostgreSQL</span></div>
-          <div class="skill-card"><i class="fa-solid fa-robot"></i><span>Machine Learning</span></div>
-          <div class="skill-card"><i class="fa-solid fa-network-wired"></i><span>Deep Learning</span></div>
-          <div class="skill-card"><i class="fa-solid fa-eye"></i><span>Computer Vision</span></div>
-          <div class="skill-card"><i class="fa-solid fa-bolt"></i><span>FastAPI, Flask &amp; Streamlit</span></div>
-          <div class="skill-card"><i class="fa-brands fa-github"></i><span>Git &amp; GitHub</span></div>
-          <div class="skill-card"><i class="fa-solid fa-square-root-variable"></i><span>DSA &amp; Data Science</span></div>
+        <div class="skills-grid" data-stagger-grid>
+          <div class="skill-card spotlight-card" data-reveal="zoom-in"><i class="fa-brands fa-python"></i><span>Python</span></div>
+          <div class="skill-card spotlight-card" data-reveal="zoom-in"><i class="fa-solid fa-code"></i><span>C</span></div>
+          <div class="skill-card spotlight-card" data-reveal="zoom-in"><i class="fa-brands fa-java"></i><span>Java</span></div>
+          <div class="skill-card spotlight-card" data-reveal="zoom-in"><i class="fa-brands fa-html5"></i><span>HTML &amp; CSS</span></div>
+          <div class="skill-card spotlight-card" data-reveal="zoom-in"><i class="fa-solid fa-database"></i><span>SQL &amp; PostgreSQL</span></div>
+          <div class="skill-card spotlight-card" data-reveal="zoom-in"><i class="fa-solid fa-robot"></i><span>Machine Learning</span></div>
+          <div class="skill-card spotlight-card" data-reveal="zoom-in"><i class="fa-solid fa-network-wired"></i><span>Deep Learning</span></div>
+          <div class="skill-card spotlight-card" data-reveal="zoom-in"><i class="fa-solid fa-eye"></i><span>Computer Vision</span></div>
+          <div class="skill-card spotlight-card" data-reveal="zoom-in"><i class="fa-solid fa-bolt"></i><span>FastAPI, Flask &amp; Streamlit</span></div>
+          <div class="skill-card spotlight-card" data-reveal="zoom-in"><i class="fa-brands fa-github"></i><span>Git &amp; GitHub</span></div>
+          <div class="skill-card spotlight-card" data-reveal="zoom-in"><i class="fa-solid fa-square-root-variable"></i><span>DSA &amp; Data Science</span></div>
         </div>
       </div>
     </section>
 
-    <!-- Services / Expertise Section -->
+    <!-- Services / Expertise Section with Custom Vector Graphics -->
     <section id="services" class="section">
       <div class="container">
-        <div class="section-header">
-          <span class="section-eyebrow">Capabilities</span>
+        <div class="section-header" data-reveal="fade-up">
+          <span class="section-eyebrow">Chapter 03 &bull; Capabilities</span>
           <h2 class="section-title">AI Solutions &amp; Expertise</h2>
         </div>
 
-        <div class="services-grid">
-          <article class="service-card">
-            <div class="service-icon"><i class="fa-solid fa-microchip"></i></div>
+        <div class="services-grid" data-stagger-grid>
+          <article class="service-card spotlight-card" data-reveal="fade-up">
+            <div class="service-graphic" aria-hidden="true">
+              <svg viewBox="0 0 220 96" fill="none">
+                <path d="M25 48 C65 18, 85 18, 110 48 C135 78, 155 78, 195 48" stroke="url(#g1)" stroke-width="2" />
+                <path d="M25 26 L110 48 L195 26 M25 70 L110 48 L195 70" stroke="rgba(56,189,248,0.35)" stroke-width="1.3" stroke-dasharray="4 4" />
+                <circle cx="25" cy="26" r="5" fill="#38bdf8" />
+                <circle cx="25" cy="48" r="6" fill="#34d399" />
+                <circle cx="25" cy="70" r="5" fill="#38bdf8" />
+                <circle cx="110" cy="48" r="9" fill="#10b981" class="svg-pulse" />
+                <circle cx="195" cy="26" r="5" fill="#34d399" />
+                <circle cx="195" cy="48" r="6" fill="#38bdf8" />
+                <circle cx="195" cy="70" r="5" fill="#34d399" />
+                <defs>
+                  <linearGradient id="g1" x1="25" y1="48" x2="195" y2="48" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#34d399" />
+                    <stop offset="1" stop-color="#38bdf8" />
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
             <h3>AI Model Development</h3>
             <p>End-to-end ML and Deep Learning pipelines for classification, regression, recommendation, and NLP workflows.</p>
           </article>
 
-          <article class="service-card">
-            <div class="service-icon"><i class="fa-solid fa-eye"></i></div>
+          <article class="service-card spotlight-card" data-reveal="fade-up">
+            <div class="service-graphic" aria-hidden="true">
+              <svg viewBox="0 0 220 96" fill="none">
+                <rect x="64" y="16" width="92" height="64" rx="10" stroke="rgba(52,211,153,0.45)" stroke-width="1.5" stroke-dasharray="6 4" />
+                <path d="M54 28 V14 H68 M166 28 V14 H152 M54 68 V82 H68 M166 68 V82 H152" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" />
+                <circle cx="110" cy="48" r="18" stroke="#38bdf8" stroke-width="1.8" />
+                <circle cx="110" cy="48" r="7" fill="#34d399" class="svg-pulse" />
+                <line x1="40" y1="48" x2="180" y2="48" stroke="rgba(56,189,248,0.35)" stroke-width="1.2" />
+              </svg>
+            </div>
             <h3>Computer Vision Systems</h3>
             <p>Real-time object detection, facial landmark tracking, and image classification powered by CNNs and YOLO.</p>
           </article>
 
-          <article class="service-card">
-            <div class="service-icon"><i class="fa-solid fa-chart-line"></i></div>
+          <article class="service-card spotlight-card" data-reveal="fade-up">
+            <div class="service-graphic" aria-hidden="true">
+              <svg viewBox="0 0 220 96" fill="none">
+                <path d="M22 72 L58 56 L90 64 L126 32 L160 40 L198 18" stroke="url(#g2)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M22 72 L58 56 L90 64 L126 32 L160 40 L198 18 V84 H22 Z" fill="url(#g2fill)" />
+                <circle cx="126" cy="32" r="4.5" fill="#38bdf8" />
+                <circle cx="198" cy="18" r="6" fill="#34d399" class="svg-pulse" />
+                <defs>
+                  <linearGradient id="g2" x1="22" y1="72" x2="198" y2="18" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#38bdf8" />
+                    <stop offset="1" stop-color="#34d399" />
+                  </linearGradient>
+                  <linearGradient id="g2fill" x1="110" y1="18" x2="110" y2="84" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#10b981" stop-opacity="0.28" />
+                    <stop offset="1" stop-color="#10b981" stop-opacity="0" />
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
             <h3>Predictive Analytics</h3>
             <p>Multivariate time-series modeling, Remaining Useful Life (RUL) forecasting, and actionable insights from sensor data.</p>
           </article>
@@ -278,9 +374,9 @@
     <!-- Projects Section (PostgreSQL Backed) -->
     <section id="projects" class="section section-alt">
       <div class="container">
-        <div class="projects-topbar">
+        <div class="projects-topbar" data-reveal="fade-up">
           <div>
-            <span class="section-eyebrow">Portfolio Showcase</span>
+            <span class="section-eyebrow">Chapter 04 &bull; Portfolio Showcase</span>
             <h2 class="section-title align-left">Projects That Speak</h2>
             <p class="section-hint">
               Projects with a <span class="inline-live-pill">Live Prototype</span> badge open their deployed prototype when you click the image.
@@ -292,7 +388,7 @@
           </button>
         </div>
 
-        <div class="projects-toolbar">
+        <div class="projects-toolbar" data-reveal="fade-up">
           <div id="categoryFilters" class="filter-pills" role="tablist" aria-label="Filter projects by category">
             <button class="filter-pill active" data-category="All" type="button">All</button>
           </div>
@@ -316,70 +412,36 @@
       </div>
     </section>
 
-    <!-- Experience Section -->
+    <!-- Experience Section (PostgreSQL Backed: Jobs & Internships) -->
     <section id="experience" class="section">
       <div class="container">
-        <div class="section-header">
-          <span class="section-eyebrow">Career Journey</span>
-          <h2 class="section-title">Internships &amp; Experience</h2>
+        <div class="projects-topbar" data-reveal="fade-up">
+          <div>
+            <span class="section-eyebrow">Chapter 05 &bull; Career Journey</span>
+            <h2 class="section-title align-left">Jobs &amp; Internships</h2>
+            <p class="section-hint">
+              Professional roles, industry internships, and applied AI/ML engineering milestones.
+            </p>
+          </div>
+          <button id="addExperienceBtn" class="btn btn-primary" type="button">
+            <i class="fa-solid fa-briefcase"></i>
+            <span>Add Job / Internship</span>
+          </button>
         </div>
 
-        <div class="experience-list">
-          <article class="experience-card">
-            <div class="exp-header">
-              <div>
-                <h3>AI / ML Intern &mdash; Infosys Springboard</h3>
-                <p class="exp-org">Predictive Maintenance &amp; Time-Series Modeling</p>
-              </div>
-              <span class="exp-date">Aug 2025 &ndash; Present</span>
-            </div>
-            <ul>
-              <li>
-                Designing and developing an AI-based predictive maintenance system capable of estimating the Remaining Useful Life (RUL) of industrial machinery using multivariate time-series sensor data, prototyped on the NASA CMAPSS dataset for turbines, pumps, and motors.
-              </li>
-            </ul>
-          </article>
+        <div class="projects-toolbar" data-reveal="fade-up">
+          <div id="experienceFilters" class="filter-pills" role="tablist" aria-label="Filter career entries">
+            <button class="filter-pill active" data-exp-type="All" type="button">All Roles</button>
+            <button class="filter-pill" data-exp-type="Job" type="button">Jobs</button>
+            <button class="filter-pill" data-exp-type="Internship" type="button">Internships</button>
+          </div>
+        </div>
 
-          <article class="experience-card">
-            <div class="exp-header">
-              <div>
-                <h3>AI &amp; ML Intern &mdash; Edunet Foundation</h3>
-                <p class="exp-org">In Collaboration with IBM SkillsBuild &amp; AICTE</p>
-              </div>
-              <span class="exp-date">Jun 2025 &ndash; Aug 2025</span>
-            </div>
-            <ul>
-              <li>Built AI/ML mini-projects using Python, NumPy, Pandas, and Scikit-learn.</li>
-              <li>Gained hands-on experience in model evaluation and deployment fundamentals.</li>
-            </ul>
-          </article>
-
-          <article class="experience-card">
-            <div class="exp-header">
-              <div>
-                <h3>AI / ML Intern &mdash; Null Class Edtech Pvt. Ltd.</h3>
-                <p class="exp-org">Remote</p>
-              </div>
-              <span class="exp-date">Mar 2025 &ndash; May 2025</span>
-            </div>
-            <ul>
-              <li>Worked remotely on practical AI/ML systems and deployment-ready model pipelines.</li>
-            </ul>
-          </article>
-
-          <article class="experience-card">
-            <div class="exp-header">
-              <div>
-                <h3>ML Intern &mdash; Teachnook</h3>
-                <p class="exp-org">IIT Roorkee Mentorship</p>
-              </div>
-              <span class="exp-date">Jun 2024 &ndash; Aug 2024</span>
-            </div>
-            <ul>
-              <li>Built classification and collaborative recommendation models.</li>
-              <li>Developed GAN-based generative image prototypes under IIT mentorship.</li>
-            </ul>
-          </article>
+        <div id="experienceList" class="experience-list" aria-live="polite">
+          <div class="loading-state">
+            <i class="fa-solid fa-circle-notch fa-spin"></i>
+            <span>Loading career history from PostgreSQL...</span>
+          </div>
         </div>
       </div>
     </section>
@@ -387,8 +449,8 @@
     <!-- Contact Section -->
     <section id="contact" class="section section-alt">
       <div class="container">
-        <div class="section-header">
-          <span class="section-eyebrow">Connect</span>
+        <div class="section-header" data-reveal="fade-up">
+          <span class="section-eyebrow">Chapter 06 &bull; Connect</span>
           <h2 class="section-title">Get In Touch</h2>
           <p class="section-subtitle">
             Have an AI/ML role, research collaboration, or project inquiry? Send a message directly&mdash;it goes straight to my PostgreSQL inbox.
@@ -396,8 +458,8 @@
         </div>
 
         <div class="contact-grid">
-          <div class="contact-cards">
-            <a href="tel:+918466035899" class="contact-item">
+          <div class="contact-cards" data-reveal="slide-right">
+            <a href="tel:+918466035899" class="contact-item spotlight-card">
               <div class="contact-icon"><i class="fa-solid fa-phone"></i></div>
               <div>
                 <span>Phone</span>
@@ -405,7 +467,7 @@
               </div>
             </a>
 
-            <a href="mailto:thrinaadhvarma999@gmail.com" class="contact-item">
+            <a href="mailto:thrinaadhvarma999@gmail.com" class="contact-item spotlight-card">
               <div class="contact-icon"><i class="fa-solid fa-envelope"></i></div>
               <div>
                 <span>Email</span>
@@ -417,7 +479,7 @@
               href="https://www.linkedin.com/in/thrinaadhvarma-gunje-a8bb95310"
               target="_blank"
               rel="noopener noreferrer"
-              class="contact-item"
+              class="contact-item spotlight-card"
             >
               <div class="contact-icon"><i class="fa-brands fa-linkedin-in"></i></div>
               <div>
@@ -427,7 +489,7 @@
             </a>
           </div>
 
-          <form id="contactForm" class="contact-form panel" novalidate>
+          <form id="contactForm" class="contact-form panel spotlight-card" data-reveal="slide-left" novalidate>
             <div class="form-row">
               <div class="form-group">
                 <label for="contactName">Your Name</label>
@@ -464,6 +526,7 @@
       <div class="footer-links">
         <a href="#home">Top</a>
         <a href="#projects">Projects</a>
+        <a href="#experience">Career</a>
         <a href="/resume" target="_blank" rel="noopener noreferrer">Resume</a>
       </div>
     </div>
@@ -481,7 +544,7 @@
       </div>
       <form id="adminLoginForm" class="modal-body">
         <p class="modal-hint">
-          Sign in with your admin password (configured in <code>.env</code>) to add, edit, or delete projects and view contact messages.
+          Sign in with your admin password to manage projects, update your profile photo &amp; resume, add jobs/internships, and view inbox messages.
         </p>
         <div class="form-group">
           <label for="adminPasswordInput">Admin Password</label>
@@ -491,6 +554,161 @@
         <div class="modal-actions">
           <button type="button" class="btn btn-ghost" data-close-modal="adminLoginModal">Cancel</button>
           <button id="adminLoginSubmit" type="submit" class="btn btn-primary">Unlock Admin</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Profile & Resume Modal -->
+  <div id="profileModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+    <div class="modal-backdrop" data-close-modal="profileModal"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="profileModalTitle"><i class="fa-solid fa-user-pen"></i> Edit Profile, Photo &amp; Resume</h3>
+        <button class="modal-close" type="button" data-close-modal="profileModal" aria-label="Close modal">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form id="profileForm" class="modal-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="profileFullNameInput">Full Name *</label>
+            <input id="profileFullNameInput" type="text" required minlength="2" />
+          </div>
+          <div class="form-group">
+            <label for="profileBadgeInput">Status Badge *</label>
+            <input id="profileBadgeInput" type="text" required minlength="2" placeholder="e.g. AI/ML Engineer @ Company" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="profileHeadlineInput">Hero Headline *</label>
+          <input id="profileHeadlineInput" type="text" required minlength="5" />
+        </div>
+
+        <div class="form-group">
+          <label for="profileBioInput">Short Bio *</label>
+          <textarea id="profileBioInput" rows="3" required minlength="10"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Profile Photo <span class="label-note">(stored in PostgreSQL)</span></label>
+          <div class="image-input-grid">
+            <label for="profileImageFileInput" class="file-dropzone">
+              <i class="fa-solid fa-camera"></i>
+              <span id="profileFileNameLabel">Upload new photo (JPG, PNG, WEBP)</span>
+              <input id="profileImageFileInput" type="file" accept=".jpg,.jpeg,.png,.webp,.gif" hidden />
+            </label>
+            <input id="profileImageUrlInput" type="url" placeholder="Or paste photo URL (https://...)" />
+          </div>
+          <div id="profilePreviewWrap" class="image-preview hidden">
+            <img id="profilePreviewImg" src="" alt="Profile preview" />
+          </div>
+        </div>
+
+        <div class="form-group highlight-field">
+          <label for="profileResumeFileInput">
+            <i class="fa-solid fa-file-pdf"></i>
+            Resume PDF <span id="currentResumeLabel" class="label-note"></span>
+          </label>
+          <label for="profileResumeFileInput" class="file-dropzone">
+            <i class="fa-solid fa-upload"></i>
+            <span id="resumeFileNameLabel">Choose new PDF resume (max 10MB)</span>
+            <input id="profileResumeFileInput" type="file" accept=".pdf,application/pdf" hidden />
+          </label>
+          <small class="field-help">
+            Uploading a new PDF updates the Resume button across the entire site immediately.
+          </small>
+        </div>
+
+        <div id="profileFormError" class="form-feedback error hidden"></div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" data-close-modal="profileModal">Cancel</button>
+          <button id="profileSubmitBtn" type="submit" class="btn btn-primary">
+            <i class="fa-solid fa-check"></i>
+            <span>Save Profile &amp; Resume</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add / Edit Experience (Job or Internship) Modal -->
+  <div id="experienceModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="experienceModalTitle">
+    <div class="modal-backdrop" data-close-modal="experienceModal"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="experienceModalTitle"><i class="fa-solid fa-briefcase"></i> Add Job or Internship</h3>
+        <button class="modal-close" type="button" data-close-modal="experienceModal" aria-label="Close modal">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form id="experienceForm" class="modal-body">
+        <input id="expIdInput" type="hidden" />
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="expTypeInput">Role Type *</label>
+            <select id="expTypeInput">
+              <option value="Job">Job / Full-Time Role</option>
+              <option value="Internship">Internship</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="expPeriodInput">Duration / Period *</label>
+            <input id="expPeriodInput" type="text" placeholder="e.g. Jan 2026 – Present" required minlength="2" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="expRoleInput">Job / Internship Title *</label>
+            <input id="expRoleInput" type="text" placeholder="e.g. Machine Learning Engineer" required minlength="2" />
+          </div>
+          <div class="form-group">
+            <label for="expOrgInput">Company / Organization *</label>
+            <input id="expOrgInput" type="text" placeholder="e.g. Infosys / Acme AI" required minlength="2" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="expSubtitleInput">Team / Focus <span class="label-note">(optional)</span></label>
+            <input id="expSubtitleInput" type="text" placeholder="e.g. Computer Vision & MLOps" />
+          </div>
+          <div class="form-group">
+            <label for="expLocationInput">Location <span class="label-note">(optional)</span></label>
+            <input id="expLocationInput" type="text" placeholder="e.g. Hyderabad / Remote" />
+          </div>
+        </div>
+
+        <div class="form-group checkbox-row">
+          <label class="checkbox-label">
+            <input id="expCurrentInput" type="checkbox" />
+            <span>Currently working in this role (pins near top)</span>
+          </label>
+        </div>
+
+        <div class="form-group">
+          <label for="expHighlightsInput">Key Responsibilities &amp; Impact * <span class="label-note">(one bullet per line)</span></label>
+          <textarea
+            id="expHighlightsInput"
+            rows="4"
+            placeholder="Built real-time inference APIs with FastAPI and PostgreSQL&#10;Improved model accuracy by 14% across production benchmarks"
+            required
+            minlength="5"
+          ></textarea>
+        </div>
+
+        <div id="expFormError" class="form-feedback error hidden"></div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" data-close-modal="experienceModal">Cancel</button>
+          <button id="expSubmitBtn" type="submit" class="btn btn-primary">
+            <i class="fa-solid fa-check"></i>
+            <span>Save Career Entry</span>
+          </button>
         </div>
       </form>
     </div>

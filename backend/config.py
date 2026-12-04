@@ -33,6 +33,7 @@ STATIC_DIR: Path = BASE_DIR / "static"
 STATIC_DIR.mkdir(parents=True, exist_ok=True)
 
 MAX_UPLOAD_BYTES: int = 5 * 1024 * 1024  # 5 MB
+MAX_RESUME_BYTES: int = 10 * 1024 * 1024  # 10 MB
 ALLOWED_IMAGE_MIME_TYPES: dict[str, str] = {
     ".jpg": "image/jpeg",
     ".jpeg": "image/jpeg",

@@ -1,13 +1,16 @@
 /**
  * Portfolio Frontend Controller
- * Connects UI with FastAPI + PostgreSQL backend endpoints.
+ * Connects cinematic UI, neural graphics, and FastAPI + PostgreSQL backend.
  */
 
 const TOKEN_STORAGE_KEY = 'portfolio_admin_token';
 
 const state = {
+  profile: null,
   projects: [],
+  experiences: [],
   selectedCategory: 'All',
+  selectedExpType: 'All',
   searchQuery: '',
   adminToken: localStorage.getItem(TOKEN_STORAGE_KEY) || '',
   isAdmin: false,
@@ -16,17 +19,35 @@ const state = {
 };
 
 const els = {
+  scrollProgress: document.getElementById('scrollProgress'),
+  neuralCanvas: document.getElementById('neuralCanvas'),
   navbar: document.getElementById('navbar'),
   mobileMenuBtn: document.getElementById('mobileMenuBtn'),
   navMenu: document.getElementById('navMenu'),
+  navBrandName: document.getElementById('navBrandName'),
+  editProfileBtn: document.getElementById('editProfileBtn'),
+  portraitEditBtn: document.getElementById('portraitEditBtn'),
   adminAuthBtn: document.getElementById('adminAuthBtn'),
   inboxBtn: document.getElementById('inboxBtn'),
   unreadBadge: document.getElementById('unreadBadge'),
+  resumeDownloadLink: document.getElementById('resumeDownloadLink'),
+
+  heroStatusBadge: document.getElementById('heroStatusBadge'),
+  heroFullName: document.getElementById('heroFullName'),
+  heroHeadline: document.getElementById('heroHeadline'),
+  heroBio: document.getElementById('heroBio'),
+  heroProfileImg: document.getElementById('heroProfileImg'),
   projectCountMetric: document.getElementById('projectCountMetric'),
+  experienceCountMetric: document.getElementById('experienceCountMetric'),
+
   categoryFilters: document.getElementById('categoryFilters'),
   projectSearchInput: document.getElementById('projectSearchInput'),
   projectsGrid: document.getElementById('projectsGrid'),
   addProjectBtn: document.getElementById('addProjectBtn'),
+
+  experienceFilters: document.getElementById('experienceFilters'),
+  experienceList: document.getElementById('experienceList'),
+  addExperienceBtn: document.getElementById('addExperienceBtn'),
 
   contactForm: document.getElementById('contactForm'),
   contactFeedback: document.getElementById('contactFeedback'),
@@ -36,6 +57,38 @@ const els = {
   adminLoginForm: document.getElementById('adminLoginForm'),
   adminPasswordInput: document.getElementById('adminPasswordInput'),
   adminLoginError: document.getElementById('adminLoginError'),
+
+  profileModal: document.getElementById('profileModal'),
+  profileForm: document.getElementById('profileForm'),
+  profileFullNameInput: document.getElementById('profileFullNameInput'),
+  profileBadgeInput: document.getElementById('profileBadgeInput'),
+  profileHeadlineInput: document.getElementById('profileHeadlineInput'),
+  profileBioInput: document.getElementById('profileBioInput'),
+  profileImageFileInput: document.getElementById('profileImageFileInput'),
+  profileImageUrlInput: document.getElementById('profileImageUrlInput'),
+  profileFileNameLabel: document.getElementById('profileFileNameLabel'),
+  profilePreviewWrap: document.getElementById('profilePreviewWrap'),
+  profilePreviewImg: document.getElementById('profilePreviewImg'),
+  profileResumeFileInput: document.getElementById('profileResumeFileInput'),
+  resumeFileNameLabel: document.getElementById('resumeFileNameLabel'),
+  currentResumeLabel: document.getElementById('currentResumeLabel'),
+  profileFormError: document.getElementById('profileFormError'),
+  profileSubmitBtn: document.getElementById('profileSubmitBtn'),
+
+  experienceModal: document.getElementById('experienceModal'),
+  experienceModalTitle: document.getElementById('experienceModalTitle'),
+  experienceForm: document.getElementById('experienceForm'),
+  expIdInput: document.getElementById('expIdInput'),
+  expTypeInput: document.getElementById('expTypeInput'),
+  expPeriodInput: document.getElementById('expPeriodInput'),
+  expRoleInput: document.getElementById('expRoleInput'),
+  expOrgInput: document.getElementById('expOrgInput'),
+  expSubtitleInput: document.getElementById('expSubtitleInput'),
+  expLocationInput: document.getElementById('expLocationInput'),
+  expCurrentInput: document.getElementById('expCurrentInput'),
+  expHighlightsInput: document.getElementById('expHighlightsInput'),
+  expFormError: document.getElementById('expFormError'),
+  expSubmitBtn: document.getElementById('expSubmitBtn'),
 
   projectModal: document.getElementById('projectModal'),
   projectModalTitle: document.getElementById('projectModalTitle'),
@@ -114,19 +167,191 @@ async function parseErrorMessage(response, fallback) {
 }
 
 /* --------------------------------------------------------------------------
+   Cinematic Scroll Choreography, Parallax, Spotlight & Neural Canvas
+   -------------------------------------------------------------------------- */
+let revealObserver = null;
+
+function initRevealObserver() {
+  if (!('IntersectionObserver' in window)) {
+    document.querySelectorAll('[data-reveal]').forEach((el) => el.classList.add('revealed'));
+    return;
+  }
+
+  revealObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('revealed');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+  );
+
+  observeReveals();
+}
+
+function observeReveals(root = document) {
+  const staggerContainers = root.querySelectorAll('[data-stagger-grid]');
+  staggerContainers.forEach((container) => {
+    const items = container.querySelectorAll('[data-reveal]');
+    items.forEach((el, idx) => {
+      el.style.setProperty('--reveal-delay', `${Math.min(idx * 0.07, 0.48)}s`);
+    });
+  });
+
+  root.querySelectorAll('[data-reveal]:not(.revealed)').forEach((el) => {
+    if (revealObserver) {
+      revealObserver.observe(el);
+    } else {
+      el.classList.add('revealed');
+    }
+  });
+}
+
+function initScrollEffects() {
+  const parallaxEls = document.querySelectorAll('[data-parallax]');
+  let ticking = false;
+
+  const onScroll = () => {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = docHeight > 0 ? Math.min((scrollTop / docHeight) * 100, 100) : 0;
+    if (els.scrollProgress) {
+      els.scrollProgress.style.width = `${progress}%`;
+    }
+
+    els.navbar.classList.toggle('scrolled', scrollTop > 24);
+
+    if (!ticking) {
+      window.requestAnimationFrame(() => {
+        parallaxEls.forEach((el) => {
+          const speed = parseFloat(el.dataset.parallax || '0');
+          el.style.transform = `translate3d(0, ${scrollTop * speed}px, 0)`;
+        });
+        ticking = false;
+      });
+      ticking = true;
+    }
+  };
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+}
+
+function bindSpotlightCards(root = document) {
+  root.querySelectorAll('.spotlight-card').forEach((card) => {
+    if (card.dataset.spotlightBound) return;
+    card.dataset.spotlightBound = '1';
+    card.addEventListener('mousemove', (e) => {
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+      card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+    });
+  });
+}
+
+function initNeuralCanvas() {
+  const canvas = els.neuralCanvas;
+  if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const ctx = canvas.getContext('2d');
+  let width = 0;
+  let height = 0;
+  let particles = [];
+  const pointer = { x: -9999, y: -9999 };
+
+  function resize() {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+    const count = Math.min(Math.floor((width * height) / 24000), 65);
+    particles = Array.from({ length: count }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      vx: (Math.random() - 0.5) * 0.42,
+      vy: (Math.random() - 0.5) * 0.42,
+      r: Math.random() * 1.8 + 1.1,
+      cyan: Math.random() > 0.55,
+    }));
+  }
+
+  window.addEventListener('resize', resize);
+  window.addEventListener(
+    'mousemove',
+    (e) => {
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+    },
+    { passive: true }
+  );
+
+  resize();
+
+  function tick() {
+    ctx.clearRect(0, 0, width, height);
+
+    for (let i = 0; i < particles.length; i += 1) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+
+      if (p.x < 0 || p.x > width) p.vx *= -1;
+      if (p.y < 0 || p.y > height) p.vy *= -1;
+
+      const dxMouse = pointer.x - p.x;
+      const dyMouse = pointer.y - p.y;
+      const distMouse = Math.hypot(dxMouse, dyMouse);
+      if (distMouse < 160 && distMouse > 1) {
+        p.x -= (dxMouse / distMouse) * 0.35;
+        p.y -= (dyMouse / distMouse) * 0.35;
+      }
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = p.cyan ? 'rgba(56, 189, 248, 0.55)' : 'rgba(52, 211, 153, 0.55)';
+      ctx.fill();
+
+      for (let j = i + 1; j < particles.length; j += 1) {
+        const q = particles[j];
+        const dist = Math.hypot(p.x - q.x, p.y - q.y);
+        if (dist < 145) {
+          const alpha = (1 - dist / 145) * 0.2;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(q.x, q.y);
+          ctx.strokeStyle = `rgba(52, 211, 153, ${alpha})`;
+          ctx.lineWidth = 0.8;
+          ctx.stroke();
+        }
+      }
+    }
+
+    window.requestAnimationFrame(tick);
+  }
+
+  window.requestAnimationFrame(tick);
+}
+
+/* --------------------------------------------------------------------------
    Admin Session Management
    -------------------------------------------------------------------------- */
 function updateAdminUI() {
   if (state.isAdmin) {
     els.adminAuthBtn.innerHTML = '<i class="fa-solid fa-unlock"></i><span>Logout</span>';
     els.inboxBtn.classList.remove('hidden');
+    els.editProfileBtn.classList.remove('hidden');
+    els.portraitEditBtn.classList.remove('hidden');
     loadUnreadCount();
   } else {
     els.adminAuthBtn.innerHTML = '<i class="fa-solid fa-lock"></i><span>Admin</span>';
     els.inboxBtn.classList.add('hidden');
+    els.editProfileBtn.classList.add('hidden');
+    els.portraitEditBtn.classList.add('hidden');
     els.unreadBadge.classList.add('hidden');
   }
   renderProjects();
+  renderExperiences();
 }
 
 async function verifyExistingSession() {
@@ -171,6 +396,211 @@ function requireAdminThen(callback) {
 }
 
 /* --------------------------------------------------------------------------
+   Profile & Resume Management
+   -------------------------------------------------------------------------- */
+async function loadProfile() {
+  try {
+    const res = await fetch('/api/profile');
+    if (!res.ok) return;
+    state.profile = await res.json();
+    applyProfileToUI(state.profile);
+  } catch {
+    // Keep static HTML defaults if offline
+  }
+}
+
+function applyProfileToUI(profile) {
+  if (!profile) return;
+  els.heroFullName.textContent = profile.full_name;
+  els.heroStatusBadge.textContent = profile.status_badge;
+  els.heroHeadline.textContent = profile.headline;
+  els.heroBio.textContent = profile.bio;
+  if (profile.profile_image_url) {
+    els.heroProfileImg.src = profile.profile_image_url;
+  }
+  if (profile.resume_filename) {
+    els.resumeDownloadLink.title = `Download ${profile.resume_filename}`;
+  }
+}
+
+function openProfileModal() {
+  const p = state.profile || {};
+  els.profileFormError.classList.add('hidden');
+  els.profileImageFileInput.value = '';
+  els.profileResumeFileInput.value = '';
+  els.profileFileNameLabel.textContent = 'Upload new photo (JPG, PNG, WEBP)';
+  els.resumeFileNameLabel.textContent = 'Choose new PDF resume (max 10MB)';
+  els.profileFullNameInput.value = p.full_name || els.heroFullName.textContent;
+  els.profileBadgeInput.value = p.status_badge || els.heroStatusBadge.textContent;
+  els.profileHeadlineInput.value = p.headline || els.heroHeadline.textContent;
+  els.profileBioInput.value = p.bio || els.heroBio.textContent;
+  els.profileImageUrlInput.value =
+    p.profile_image_url && p.profile_image_url.startsWith('http') ? p.profile_image_url : '';
+  els.currentResumeLabel.textContent = p.resume_filename ? `(Current: ${p.resume_filename})` : '';
+
+  if (p.profile_image_url) {
+    els.profilePreviewImg.src = p.profile_image_url;
+    els.profilePreviewWrap.classList.remove('hidden');
+  } else {
+    els.profilePreviewWrap.classList.add('hidden');
+  }
+
+  openModal(els.profileModal);
+}
+
+/* --------------------------------------------------------------------------
+   Experiences (Jobs & Internships) Rendering & CRUD
+   -------------------------------------------------------------------------- */
+async function loadExperiences() {
+  try {
+    const res = await fetch('/api/experiences');
+    if (!res.ok) throw new Error('Failed to load career history');
+    state.experiences = await res.json();
+    els.experienceCountMetric.textContent = String(state.experiences.length);
+    renderExperiences();
+  } catch {
+    els.experienceList.innerHTML = `
+      <div class="empty-state">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span>Unable to load career history from PostgreSQL.</span>
+      </div>
+    `;
+  }
+}
+
+function renderExperiences() {
+  const filtered = state.experiences.filter(
+    (exp) => state.selectedExpType === 'All' || exp.entry_type === state.selectedExpType
+  );
+
+  if (filtered.length === 0) {
+    els.experienceList.innerHTML = `
+      <div class="empty-state">
+        <i class="fa-solid fa-briefcase"></i>
+        <span>No ${state.selectedExpType === 'All' ? 'career entries' : `${state.selectedExpType.toLowerCase()}s`} added yet.</span>
+      </div>
+    `;
+    return;
+  }
+
+  els.experienceList.innerHTML = filtered
+    .map((exp, idx) => {
+      const isJob = exp.entry_type === 'Job';
+      const bullets = exp.highlights
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .map((line) => `<li>${escapeHtml(line)}</li>`)
+        .join('');
+
+      const subParts = [exp.subtitle, exp.location].filter(Boolean).map(escapeHtml).join(' &bull; ');
+
+      const adminButtons = state.isAdmin
+        ? `
+          <div class="admin-card-actions">
+            <button type="button" class="card-action-btn edit" data-edit-exp-id="${exp.id}" title="Edit role">
+              <i class="fa-solid fa-pen"></i>
+            </button>
+            <button type="button" class="card-action-btn delete" data-delete-exp-id="${exp.id}" title="Delete role">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </div>
+        `
+        : '';
+
+      return `
+        <article
+          class="experience-card spotlight-card ${isJob ? 'is-job' : ''}"
+          data-reveal="fade-up"
+          style="--reveal-delay: ${Math.min(idx * 0.08, 0.4)}s"
+        >
+          <div class="exp-header">
+            <div>
+              <div class="exp-badges">
+                <span class="role-badge ${isJob ? 'role-badge-job' : 'role-badge-internship'}">
+                  ${escapeHtml(exp.entry_type)}
+                </span>
+                ${exp.is_current ? '<span class="current-pill">Current</span>' : ''}
+              </div>
+              <h3>${escapeHtml(exp.role)} &mdash; ${escapeHtml(exp.organization)}</h3>
+              ${subParts ? `<p class="exp-org">${subParts}</p>` : ''}
+            </div>
+            <div class="exp-right">
+              <span class="exp-date">${escapeHtml(exp.period)}</span>
+              ${adminButtons}
+            </div>
+          </div>
+          <ul>${bullets}</ul>
+        </article>
+      `;
+    })
+    .join('');
+
+  observeReveals(els.experienceList);
+  bindSpotlightCards(els.experienceList);
+
+  if (state.isAdmin) {
+    els.experienceList.querySelectorAll('[data-edit-exp-id]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = state.experiences.find((item) => item.id === Number(btn.dataset.editExpId));
+        if (target) openExperienceModal(target);
+      });
+    });
+    els.experienceList.querySelectorAll('[data-delete-exp-id]').forEach((btn) => {
+      btn.addEventListener('click', () => handleDeleteExperience(Number(btn.dataset.deleteExpId)));
+    });
+  }
+}
+
+function openExperienceModal(exp = null) {
+  els.expFormError.classList.add('hidden');
+  if (exp) {
+    els.experienceModalTitle.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Edit Job / Internship';
+    els.expIdInput.value = String(exp.id);
+    els.expTypeInput.value = exp.entry_type;
+    els.expPeriodInput.value = exp.period;
+    els.expRoleInput.value = exp.role;
+    els.expOrgInput.value = exp.organization;
+    els.expSubtitleInput.value = exp.subtitle || '';
+    els.expLocationInput.value = exp.location || '';
+    els.expCurrentInput.checked = Boolean(exp.is_current);
+    els.expHighlightsInput.value = exp.highlights;
+  } else {
+    els.experienceModalTitle.innerHTML = '<i class="fa-solid fa-briefcase"></i> Add Job or Internship';
+    els.experienceForm.reset();
+    els.expIdInput.value = '';
+    els.expTypeInput.value = 'Job';
+    els.expCurrentInput.checked = true;
+  }
+  openModal(els.experienceModal);
+}
+
+async function handleDeleteExperience(expId) {
+  const target = state.experiences.find((e) => e.id === expId);
+  if (!target) return;
+  if (!window.confirm(`Delete "${target.role} — ${target.organization}"?`)) return;
+
+  try {
+    const res = await fetch(`/api/experiences/${expId}`, {
+      method: 'DELETE',
+      headers: authHeaders(),
+    });
+    if (res.status === 401) {
+      logoutAdmin();
+      return;
+    }
+    if (!res.ok) {
+      showToast(await parseErrorMessage(res, 'Failed to delete entry.'), true);
+      return;
+    }
+    showToast('Career entry deleted.');
+    await loadExperiences();
+  } catch {
+    showToast('Network error deleting career entry.', true);
+  }
+}
+
+/* --------------------------------------------------------------------------
    Projects Rendering & CRUD
    -------------------------------------------------------------------------- */
 async function loadProjects() {
@@ -181,7 +611,7 @@ async function loadProjects() {
     els.projectCountMetric.textContent = `${state.projects.length}+`;
     renderCategoryFilters();
     renderProjects();
-  } catch (err) {
+  } catch {
     els.projectsGrid.innerHTML = `
       <div class="empty-state">
         <i class="fa-solid fa-triangle-exclamation"></i>
@@ -291,7 +721,7 @@ function renderProjects() {
   }
 
   els.projectsGrid.innerHTML = filtered
-    .map((project) => {
+    .map((project, idx) => {
       const toolBadges = project.tools
         .split(',')
         .map((t) => t.trim())
@@ -325,7 +755,11 @@ function renderProjects() {
         : '';
 
       return `
-        <article class="project-card">
+        <article
+          class="project-card spotlight-card"
+          data-reveal="fade-up"
+          style="--reveal-delay: ${Math.min((idx % 3) * 0.09, 0.3)}s"
+        >
           <div class="project-media-wrap">
             ${buildProjectImageMarkup(project)}
           </div>
@@ -349,6 +783,9 @@ function renderProjects() {
       `;
     })
     .join('');
+
+  observeReveals(els.projectsGrid);
+  bindSpotlightCards(els.projectsGrid);
 
   if (state.isAdmin) {
     els.projectsGrid.querySelectorAll('[data-edit-id]').forEach((btn) => {
@@ -422,8 +859,7 @@ async function handleDeleteProject(projectId) {
       return;
     }
     if (!res.ok) {
-      const msg = await parseErrorMessage(res, 'Failed to delete project.');
-      showToast(msg, true);
+      showToast(await parseErrorMessage(res, 'Failed to delete project.'), true);
       return;
     }
     showToast('Project deleted.');
@@ -525,10 +961,6 @@ async function openInboxModal() {
 /* --------------------------------------------------------------------------
    Event Listeners
    -------------------------------------------------------------------------- */
-window.addEventListener('scroll', () => {
-  els.navbar.classList.toggle('scrolled', window.scrollY > 24);
-});
-
 els.mobileMenuBtn.addEventListener('click', () => {
   const isOpen = els.navMenu.classList.toggle('open');
   els.mobileMenuBtn.setAttribute('aria-expanded', String(isOpen));
@@ -553,23 +985,28 @@ els.projectSearchInput.addEventListener('input', (e) => {
   renderProjects();
 });
 
+els.experienceFilters.querySelectorAll('.filter-pill').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    state.selectedExpType = btn.dataset.expType;
+    els.experienceFilters.querySelectorAll('.filter-pill').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderExperiences();
+  });
+});
+
 els.adminAuthBtn.addEventListener('click', () => {
   if (state.isAdmin) {
     logoutAdmin();
   } else {
-    requireAdminThen(() => {
-      showToast('Admin mode unlocked.');
-    });
+    requireAdminThen(() => showToast('Admin mode unlocked.'));
   }
 });
 
-els.inboxBtn.addEventListener('click', () => {
-  requireAdminThen(openInboxModal);
-});
-
-els.addProjectBtn.addEventListener('click', () => {
-  requireAdminThen(() => openProjectModal(null));
-});
+els.editProfileBtn.addEventListener('click', () => requireAdminThen(openProfileModal));
+els.portraitEditBtn.addEventListener('click', () => requireAdminThen(openProfileModal));
+els.inboxBtn.addEventListener('click', () => requireAdminThen(openInboxModal));
+els.addProjectBtn.addEventListener('click', () => requireAdminThen(() => openProjectModal(null)));
+els.addExperienceBtn.addEventListener('click', () => requireAdminThen(() => openExperienceModal(null)));
 
 els.adminLoginForm.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -606,6 +1043,137 @@ els.adminLoginForm.addEventListener('submit', async (e) => {
   }
 });
 
+/* Profile Image & Resume Upload Previews + Submit */
+els.profileImageFileInput.addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  els.profileFileNameLabel.textContent = file.name;
+  els.profileImageUrlInput.value = '';
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    els.profilePreviewImg.src = ev.target.result;
+    els.profilePreviewWrap.classList.remove('hidden');
+  };
+  reader.readAsDataURL(file);
+});
+
+els.profileImageUrlInput.addEventListener('input', (e) => {
+  const val = e.target.value.trim();
+  if (val) {
+    els.profileImageFileInput.value = '';
+    els.profileFileNameLabel.textContent = 'Upload new photo (JPG, PNG, WEBP)';
+    els.profilePreviewImg.src = val;
+    els.profilePreviewWrap.classList.remove('hidden');
+  }
+});
+
+els.profileResumeFileInput.addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (file) {
+    els.resumeFileNameLabel.textContent = file.name;
+  }
+});
+
+els.profileForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  els.profileFormError.classList.add('hidden');
+  els.profileSubmitBtn.disabled = true;
+
+  const formData = new FormData();
+  formData.append('full_name', els.profileFullNameInput.value.trim());
+  formData.append('status_badge', els.profileBadgeInput.value.trim());
+  formData.append('headline', els.profileHeadlineInput.value.trim());
+  formData.append('bio', els.profileBioInput.value.trim());
+  formData.append('profile_image_url', els.profileImageUrlInput.value.trim());
+  if (els.profileImageFileInput.files[0]) {
+    formData.append('profile_image_file', els.profileImageFileInput.files[0]);
+  }
+  if (els.profileResumeFileInput.files[0]) {
+    formData.append('resume_file', els.profileResumeFileInput.files[0]);
+  }
+
+  try {
+    const res = await fetch('/api/profile', {
+      method: 'PUT',
+      headers: authHeaders(),
+      body: formData,
+    });
+    if (res.status === 401) {
+      closeModal(els.profileModal);
+      logoutAdmin();
+      return;
+    }
+    if (!res.ok) {
+      els.profileFormError.textContent = await parseErrorMessage(
+        res,
+        'Could not update profile or resume.'
+      );
+      els.profileFormError.classList.remove('hidden');
+      return;
+    }
+    state.profile = await res.json();
+    applyProfileToUI(state.profile);
+    closeModal(els.profileModal);
+    showToast('Profile & Resume updated in PostgreSQL!');
+  } catch {
+    els.profileFormError.textContent = 'Network error saving profile.';
+    els.profileFormError.classList.remove('hidden');
+  } finally {
+    els.profileSubmitBtn.disabled = false;
+  }
+});
+
+/* Experience Form Submit */
+els.experienceForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  els.expFormError.classList.add('hidden');
+  els.expSubmitBtn.disabled = true;
+
+  const expId = els.expIdInput.value.trim();
+  const isEditing = Boolean(expId);
+
+  const payload = {
+    entry_type: els.expTypeInput.value,
+    period: els.expPeriodInput.value.trim(),
+    role: els.expRoleInput.value.trim(),
+    organization: els.expOrgInput.value.trim(),
+    subtitle: els.expSubtitleInput.value.trim() || null,
+    location: els.expLocationInput.value.trim() || null,
+    is_current: els.expCurrentInput.checked,
+    highlights: els.expHighlightsInput.value.trim(),
+  };
+
+  try {
+    const res = await fetch(isEditing ? `/api/experiences/${expId}` : '/api/experiences', {
+      method: isEditing ? 'PUT' : 'POST',
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(payload),
+    });
+    if (res.status === 401) {
+      closeModal(els.experienceModal);
+      logoutAdmin();
+      return;
+    }
+    if (!res.ok) {
+      els.expFormError.textContent = await parseErrorMessage(
+        res,
+        'Could not save job/internship entry.'
+      );
+      els.expFormError.classList.remove('hidden');
+      return;
+    }
+    closeModal(els.experienceModal);
+    showToast(isEditing ? 'Career entry updated!' : 'Job / Internship added!');
+    await loadExperiences();
+  } catch {
+    els.expFormError.textContent = 'Network error saving career entry.';
+    els.expFormError.classList.remove('hidden');
+  } finally {
+    els.expSubmitBtn.disabled = false;
+  }
+});
+
+/* Project Image Preview & Form Submit */
 els.projectImageFileInput.addEventListener('change', (e) => {
   const file = e.target.files[0];
   if (!file) return;
@@ -734,6 +1302,10 @@ els.contactForm.addEventListener('submit', async (e) => {
 
 // Initialize on load
 (async function init() {
+  initNeuralCanvas();
+  initRevealObserver();
+  initScrollEffects();
+  bindSpotlightCards();
   await verifyExistingSession();
-  await loadProjects();
+  await Promise.all([loadProfile(), loadProjects(), loadExperiences()]);
 })();

@@ -16,6 +16,7 @@ from backend.config import (
     ALLOWED_IMAGE_MIME_TYPES,
     ALLOWED_ROOT_MEDIA,
     BASE_DIR,
+    MAX_RESUME_BYTES,
     MAX_UPLOAD_BYTES,
     RESUME_FILENAME,
     STATIC_DIR,
@@ -23,17 +24,20 @@ from backend.config import (
     UPLOAD_DIR,
 )
 from backend.database import Base, SessionLocal, engine, get_db
-from backend.models import ContactMessage, Project
+from backend.models import ContactMessage, Experience, PortfolioProfile, Project
 from backend.schemas import (
     AdminLoginRequest,
     AdminLoginResponse,
     ContactCreate,
     ContactOut,
+    ExperienceOut,
+    ExperiencePayload,
+    ProfileOut,
     ProjectOut,
     normalize_optional_http_url,
     normalize_optional_image_url,
 )
-from backend.seed import seed_existing_projects
+from backend.seed import seed_existing_projects, seed_profile_and_experiences
 
 
 @asynccontextmanager
@@ -46,6 +50,7 @@ async def lifespan(_app: FastAPI):
         db.execute(text("ALTER TABLE projects ADD COLUMN IF NOT EXISTS image_mime VARCHAR(100)"))
         db.commit()
         seed_existing_projects(db)
+        seed_profile_and_experiences(db)
     finally:
         db.close()
     yield
@@ -85,6 +90,29 @@ async def read_uploaded_image(image_file: UploadFile) -> tuple[bytes, str]:
 
     mime_type = ALLOWED_IMAGE_MIME_TYPES[ext]
     return content, mime_type
+
+
+async def read_uploaded_resume(resume_file: UploadFile) -> tuple[bytes, str]:
+    """Validate and read an uploaded PDF resume for PostgreSQL persistence."""
+    original_name = Path(resume_file.filename or "resume.pdf").name
+    if Path(original_name).suffix.lower() != ".pdf":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Resume must be a PDF file (.pdf).",
+        )
+
+    content = await resume_file.read(MAX_RESUME_BYTES + 1)
+    if len(content) > MAX_RESUME_BYTES:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail="Resume file exceeds the 10 MB limit.",
+        )
+    if not content or not content.startswith(b"%PDF-"):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Uploaded file is not a valid PDF document.",
+        )
+    return content, original_name
 
 
 def remove_uploaded_image(image_url: str | None) -> None:
@@ -343,6 +371,196 @@ def delete_project(project_id: int, db: Session = Depends(get_db)) -> None:
 
 
 # ---------------------------------------------------------------------------
+# Profile & Resume Endpoints
+# ---------------------------------------------------------------------------
+
+
+def get_or_create_profile(db: Session) -> PortfolioProfile:
+    """Return the singleton portfolio profile record."""
+    profile = db.get(PortfolioProfile, 1)
+    if profile is None:
+        profile = PortfolioProfile(id=1)
+        db.add(profile)
+        db.commit()
+        db.refresh(profile)
+    return profile
+
+
+def serialize_profile(profile: PortfolioProfile) -> ProfileOut:
+    """Convert PortfolioProfile ORM row to ProfileOut."""
+    return ProfileOut(
+        full_name=profile.full_name,
+        status_badge=profile.status_badge,
+        headline=profile.headline,
+        bio=profile.bio,
+        profile_image_url=profile.profile_image_url,
+        resume_filename=profile.resume_filename,
+        has_custom_resume=bool(profile.resume_bytes),
+        updated_at=profile.updated_at,
+    )
+
+
+@app.get("/api/profile", response_model=ProfileOut)
+def get_profile(db: Session = Depends(get_db)) -> ProfileOut:
+    """Fetch portfolio owner profile metadata, image URL, and resume info."""
+    return serialize_profile(get_or_create_profile(db))
+
+
+@app.put(
+    "/api/profile",
+    response_model=ProfileOut,
+    dependencies=[Depends(require_admin)],
+)
+async def update_profile(
+    full_name: str = Form(...),
+    status_badge: str = Form(...),
+    headline: str = Form(...),
+    bio: str = Form(...),
+    profile_image_url: str | None = Form(default=None),
+    profile_image_file: UploadFile | None = File(default=None),
+    resume_file: UploadFile | None = File(default=None),
+    db: Session = Depends(get_db),
+) -> ProfileOut:
+    """Allow admin to update profile text, profile photo, and PDF resume."""
+    profile = get_or_create_profile(db)
+    profile.full_name = clean_required_text(full_name, "Full name", 2, 150)
+    profile.status_badge = clean_required_text(status_badge, "Status badge", 2, 180)
+    profile.headline = clean_required_text(headline, "Headline", 5, 280)
+    profile.bio = clean_required_text(bio, "Bio", 10, 2000)
+
+    if profile_image_file and profile_image_file.filename:
+        img_bytes, img_mime = await read_uploaded_image(profile_image_file)
+        profile.profile_image_bytes = img_bytes
+        profile.profile_image_mime = img_mime
+        profile.profile_image_url = f"/api/profile/image?v={int(time.time())}"
+    else:
+        _, _, parsed_img_url = parse_optional_urls(None, None, profile_image_url)
+        if parsed_img_url:
+            profile.profile_image_bytes = None
+            profile.profile_image_mime = None
+            profile.profile_image_url = parsed_img_url
+
+    if resume_file and resume_file.filename:
+        pdf_bytes, pdf_name = await read_uploaded_resume(resume_file)
+        profile.resume_bytes = pdf_bytes
+        profile.resume_filename = pdf_name
+
+    db.commit()
+    db.refresh(profile)
+    return serialize_profile(profile)
+
+
+@app.get("/api/profile/image")
+def get_profile_image(db: Session = Depends(get_db)) -> Response:
+    """Serve uploaded profile photo from PostgreSQL, or fallback to default asset."""
+    profile = get_or_create_profile(db)
+    if profile.profile_image_bytes:
+        return Response(
+            content=profile.profile_image_bytes,
+            media_type=profile.profile_image_mime or "image/jpeg",
+            headers={"Cache-Control": "public, max-age=3600"},
+        )
+    fallback = BASE_DIR / "profile1.jpeg"
+    if not fallback.is_file():
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Profile image not found.")
+    return FileResponse(fallback)
+
+
+# ---------------------------------------------------------------------------
+# Experience (Jobs & Internships) Endpoints
+# ---------------------------------------------------------------------------
+
+
+@app.get("/api/experiences", response_model=list[ExperienceOut])
+def list_experiences(
+    entry_type: str | None = Query(default=None),
+    db: Session = Depends(get_db),
+) -> list[Experience]:
+    """Return jobs and internships ordered with current/new entries first."""
+    stmt = select(Experience)
+    if entry_type and entry_type.lower() != "all":
+        stmt = stmt.where(Experience.entry_type == entry_type)
+    stmt = stmt.order_by(
+        desc(Experience.is_current),
+        asc(Experience.display_order),
+        desc(Experience.created_at),
+        desc(Experience.id),
+    )
+    return list(db.scalars(stmt).all())
+
+
+@app.post(
+    "/api/experiences",
+    response_model=ExperienceOut,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_admin)],
+)
+def create_experience(
+    payload: ExperiencePayload,
+    db: Session = Depends(get_db),
+) -> Experience:
+    """Add a new job or internship role to PostgreSQL."""
+    exp = Experience(
+        entry_type=payload.entry_type,
+        role=payload.role,
+        organization=payload.organization,
+        subtitle=payload.subtitle,
+        location=payload.location,
+        period=payload.period,
+        highlights=payload.highlights,
+        is_current=payload.is_current,
+        display_order=0,
+    )
+    db.add(exp)
+    db.commit()
+    db.refresh(exp)
+    return exp
+
+
+@app.put(
+    "/api/experiences/{exp_id}",
+    response_model=ExperienceOut,
+    dependencies=[Depends(require_admin)],
+)
+def update_experience(
+    exp_id: int,
+    payload: ExperiencePayload,
+    db: Session = Depends(get_db),
+) -> Experience:
+    """Update an existing job or internship entry."""
+    exp = db.get(Experience, exp_id)
+    if not exp:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Experience not found.")
+
+    exp.entry_type = payload.entry_type
+    exp.role = payload.role
+    exp.organization = payload.organization
+    exp.subtitle = payload.subtitle
+    exp.location = payload.location
+    exp.period = payload.period
+    exp.highlights = payload.highlights
+    exp.is_current = payload.is_current
+
+    db.commit()
+    db.refresh(exp)
+    return exp
+
+
+@app.delete(
+    "/api/experiences/{exp_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(require_admin)],
+)
+def delete_experience(exp_id: int, db: Session = Depends(get_db)) -> None:
+    """Delete a job or internship entry."""
+    exp = db.get(Experience, exp_id)
+    if not exp:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Experience not found.")
+    db.delete(exp)
+    db.commit()
+
+
+# ---------------------------------------------------------------------------
 # Contact Message Endpoints
 # ---------------------------------------------------------------------------
 
@@ -423,8 +641,19 @@ def serve_root_media(filename: str) -> FileResponse:
 
 
 @app.get("/resume")
-def download_resume() -> FileResponse:
-    """Serve the portfolio owner's PDF resume."""
+def download_resume(db: Session = Depends(get_db)) -> Response:
+    """Serve the latest uploaded PDF resume from PostgreSQL or fallback file."""
+    profile = get_or_create_profile(db)
+    if profile.resume_bytes:
+        safe_name = Path(profile.resume_filename or RESUME_FILENAME).name
+        return Response(
+            content=profile.resume_bytes,
+            media_type="application/pdf",
+            headers={
+                "Content-Disposition": f'inline; filename="{safe_name}"',
+                "Cache-Control": "no-cache",
+            },
+        )
     resume_path = BASE_DIR / RESUME_FILENAME
     if not resume_path.is_file():
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Resume not found.")
