@@ -528,10 +528,15 @@ function initSectionNavigationAndScrollSpy() {
 
   const navLinks = document.querySelectorAll('.nav-links a[href^="#"]');
   const railDots = document.querySelectorAll('.rail-dot[data-section]');
+  const bottomNavItems = document.querySelectorAll('.bottom-nav-item[data-section]');
 
   const setActiveSection = (id) => {
+    const mappedBottomId = id === 'services' ? 'skills' : id;
     navLinks.forEach((a) => a.classList.toggle('active', a.getAttribute('href') === `#${id}`));
     railDots.forEach((dot) => dot.classList.toggle('active', dot.dataset.section === id));
+    bottomNavItems.forEach((item) =>
+      item.classList.toggle('active', item.dataset.section === mappedBottomId)
+    );
   };
 
   if ('IntersectionObserver' in window) {
