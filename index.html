@@ -2,246 +2,621 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <link rel="icon" type="image/png" href="favicon.jpeg">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Gunje Thrinaadh Varma | AI/ML Developer</title>
-  <link rel="stylesheet" href="portfolio_interactive_dynamic_updated.css"/>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600&family=Inter&display=swap" rel="stylesheet">
-  <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
-  <!-- Include AOS CSS -->
-  <link rel="stylesheet" href="https://unpkg.com/aos@2.3.1/dist/aos.css">
-
-<!-- Example Element -->
-<div data-aos="fade-up">
-  This will fade in and move up when scrolled into view.
-</div>
-
-<!-- Include AOS JS -->
-<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-<script>
-  AOS.init();  // Initialize AOS
-</script>
-
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gunje Thrinaadh Varma | AI/ML Engineer</title>
+  <link rel="icon" type="image/jpeg" href="/media/favicon.jpeg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+  />
+  <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
+  <div class="bg-ambient" aria-hidden="true"></div>
 
   <!-- Navigation -->
-  <nav id="navbar">
-    <div class="nav-content">
-      <h2 class="logo">THRINAADH VARMA GUNJE</h2>
-      <ul class="nav-links">
-        <li><a href="#home">Home</a></li>
-        <li><a href="#about">About</a></li>
-        <li><a href="#services">Services</a></li>
-        <li><a href="#projects">Projects</a></li>
-        <li><a href="#experience">Experience</a></li>
-        <li><a href="#contact">Contact</a></li>
-        <li><a href="https://yourusername.github.io/portfolio/GUNJE_THRINAADH_VARMA_RESUME_06_06_2026.pdf"
-   target="_blank" download class="btn neon-btn">Download Resume</a></li>
-      </ul>
+  <header id="navbar" class="navbar">
+    <div class="container nav-inner">
+      <a href="#home" class="brand">
+        <span class="brand-badge">TV</span>
+        <span class="brand-name">Thrinaadh Varma</span>
+      </a>
+
+      <button
+        id="mobileMenuBtn"
+        class="mobile-menu-btn"
+        type="button"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+      >
+        <i class="fa-solid fa-bars"></i>
+      </button>
+
+      <nav id="navMenu" class="nav-menu" aria-label="Primary navigation">
+        <ul class="nav-links">
+          <li><a href="#about">About</a></li>
+          <li><a href="#skills">Skills</a></li>
+          <li><a href="#services">Expertise</a></li>
+          <li><a href="#projects">Projects</a></li>
+          <li><a href="#experience">Experience</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+
+        <div class="nav-actions">
+          <button id="inboxBtn" class="btn btn-ghost btn-sm hidden" type="button" title="Contact Messages">
+            <i class="fa-regular fa-envelope"></i>
+            <span>Inbox</span>
+            <span id="unreadBadge" class="badge-count hidden">0</span>
+          </button>
+          <button id="adminAuthBtn" class="btn btn-ghost btn-sm" type="button">
+            <i class="fa-solid fa-lock"></i>
+            <span>Admin</span>
+          </button>
+          <a href="/resume" class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer">
+            <i class="fa-solid fa-download"></i>
+            <span>Resume</span>
+          </a>
+        </div>
+      </nav>
     </div>
-  </nav>
+  </header>
 
-  <!-- Home Section -->
-  <section id="home" class="hero-section">
-    <div class="hero-content" data-aos="fade-right">
-      <h1>Hi, I'm <span class="neon-text">Gunje Thrinaadh Varma</span><br>AI/ML Developer & Tech Enthusiast</h1>
-      <p class="tagline">Building intelligent systems with passion for innovation in Machine Learning and Computer Vision.</p>
-      <a href="#projects" class="btn neon-btn">Explore My Work</a>
-    </div>
-    <div class="hero-img" data-aos="fade-left">
-      <img src="profile1.jpeg" alt="Thrinaadh Profile" height="300" width="300">
-    </div>
-  </section>
+  <main>
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <div class="status-pill">
+            <span class="status-dot"></span>
+            <span>Final-Year B.Tech CSE &bull; AI/ML Engineer</span>
+          </div>
+          <h1>
+            Hi, I'm <span class="gradient-text">Gunje Thrinaadh Varma</span>
+          </h1>
+          <p class="hero-subtitle">
+            Building intelligent, production-ready Machine Learning, Computer Vision, and Generative AI systems.
+          </p>
+          <p class="hero-description">
+            Final-year Computer Science student at IIIT Ongole (RGUKT) focused on transforming complex data and neural architectures into scalable real-world applications.
+          </p>
 
-  <!-- About Section -->
-  <section id="about" class="section" data-aos="fade-left">
-    <h2 class="section-title" data-aos="zoom-in">About Me</h2>
-    
-    <p>I am a final-year B.Tech student at IIIT Ongole, passionate about Artificial Intelligence and Machine Learning. With hands-on experience in building ML/DL models and working on real-world projects, I aim to contribute to the future of technology through smart, scalable solutions.</p>
+          <div class="hero-cta">
+            <a href="#projects" class="btn btn-primary">
+              <span>Explore Projects</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </a>
+            <a href="#contact" class="btn btn-secondary">
+              <span>Get In Touch</span>
+            </a>
+            <a
+              href="https://www.linkedin.com/in/thrinaadhvarma-gunje-a8bb95310"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="icon-btn"
+              aria-label="LinkedIn Profile"
+              title="LinkedIn"
+            >
+              <i class="fa-brands fa-linkedin-in"></i>
+            </a>
+          </div>
 
-    <h3 style="color:#39FF14">Education</h3>
-    <ul class="timeline">
-      <li>B.Tech in CSE, RGUKT Ongole (2022–2026) – CGPA: 8.3</li>
-      <li>Pre-University, RGUKT Ongole (2020–2022) – CGPA: 9.4</li>
-      <li>10th SSC, St. Mark’s High School, Pamuru (2019–2020) – 100%</li>
-    </ul>
+          <div class="hero-metrics">
+            <div class="metric-item">
+              <strong id="projectCountMetric">8+</strong>
+              <span>AI / ML Projects</span>
+            </div>
+            <div class="metric-divider"></div>
+            <div class="metric-item">
+              <strong>4</strong>
+              <span>Industry Internships</span>
+            </div>
+            <div class="metric-divider"></div>
+            <div class="metric-item">
+              <strong>8.3</strong>
+              <span>B.Tech CGPA</span>
+            </div>
+          </div>
+        </div>
 
-    <h3 style="color:#39FF14">Certifications</h3>
-    <ul>
-      <li>Machine Learning with Python – Teachnook (IIT Roorkee Cognizance’24)</li>
-      <li>Machine Learning with Python –Infosys Springboard</li>
-      <li>AI – Infosys Springboard</li>
-      <li>Deep Learning – NPTEL</li>
-    </ul>
-  </section>
- <section id="skills" class="section bg-dark">
-  <h2 class="section-title" data-aos="zoom-in">Technical Skills</h2>
-  <div class="skills-grid">
-    <div class="skill-card" data-aos="zoom-in" data-aos-delay="0"><i class="fa-brands fa-python neon-icon"></i><p>Python</p></div>
-    <div class="skill-card" data-aos="zoom-in" data-aos-delay="100"><i class="fa-solid fa-code neon-icon"></i><p>C</p></div>
-    <div class="skill-card" data-aos="zoom-in" data-aos-delay="200"><i class="fa-brands fa-java neon-icon"></i><p>Java</p></div>
-    <div class="skill-card" data-aos="zoom-in" data-aos-delay="300"><i class="fa-brands fa-html5 neon-icon"></i><p>HTML & CSS</p></div>
-    <div class="skill-card" data-aos="zoom-in" data-aos-delay="400"><i class="fa-solid fa-database neon-icon"></i><p>SQL</p></div>
-    <div class="skill-card" data-aos="zoom-in" data-aos-delay="500"><i class="fa-solid fa-robot neon-icon"></i><p>Machine Learning</p></div>
-    <div class="skill-card" data-aos="zoom-in" data-aos-delay="600"><i class="fa-solid fa-network-wired neon-icon"></i><p>Deep Learning</p></div>
-    <div class="skill-card" data-aos="zoom-in" data-aos-delay="700"><i class="fa-solid fa-eye neon-icon"></i><p>Computer Vision</p></div>
-    <div class="skill-card" data-aos="zoom-in" data-aos-delay="800"><i class="fa-solid fa-flask neon-icon"></i><p>Flask & Streamlit</p></div>
-    <div class="skill-card" data-aos="zoom-in" data-aos-delay="900"><i class="fa-brands fa-github neon-icon"></i><p>Git / GitHub</p></div>
-    <div class="skill-card" data-aos="zoom-in" data-aos-delay="1000"><i class="fa-solid fa-square-root-variable neon-icon"></i><p>DSA & Data Science</p></div>
-  </div>
-</section>
+        <div class="hero-visual">
+          <div class="portrait-frame">
+            <img src="/media/profile1.jpeg" alt="Gunje Thrinaadh Varma portrait" />
+            <div class="portrait-badge">
+              <i class="fa-solid fa-brain"></i>
+              <span>ML &bull; Vision &bull; FastAPI</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
 
+    <!-- About Section -->
+    <section id="about" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Background</span>
+          <h2 class="section-title">About Me</h2>
+          <p class="section-subtitle">
+            Passionate about Artificial Intelligence and Machine Learning with hands-on experience building predictive models, computer vision pipelines, and interactive deployments.
+          </p>
+        </div>
 
+        <div class="about-grid">
+          <article class="panel">
+            <div class="panel-title">
+              <i class="fa-solid fa-graduation-cap"></i>
+              <h3>Education</h3>
+            </div>
+            <ul class="edu-timeline">
+              <li>
+                <div class="edu-dot"></div>
+                <div>
+                  <span class="edu-period">2022 &ndash; 2026</span>
+                  <h4>B.Tech in Computer Science &amp; Engineering</h4>
+                  <p>RGUKT (IIIT) Ongole &bull; <strong>CGPA: 8.3</strong></p>
+                </div>
+              </li>
+              <li>
+                <div class="edu-dot"></div>
+                <div>
+                  <span class="edu-period">2020 &ndash; 2022</span>
+                  <h4>Pre-University Course (PUC)</h4>
+                  <p>RGUKT (IIIT) Ongole &bull; <strong>CGPA: 9.4</strong></p>
+                </div>
+              </li>
+              <li>
+                <div class="edu-dot"></div>
+                <div>
+                  <span class="edu-period">2019 &ndash; 2020</span>
+                  <h4>10th SSC</h4>
+                  <p>St. Mark&rsquo;s High School, Pamuru &bull; <strong>100%</strong></p>
+                </div>
+              </li>
+            </ul>
+          </article>
 
+          <article class="panel">
+            <div class="panel-title">
+              <i class="fa-solid fa-certificate"></i>
+              <h3>Certifications</h3>
+            </div>
+            <ul class="cert-list">
+              <li>
+                <i class="fa-solid fa-circle-check"></i>
+                <div>
+                  <h4>Machine Learning with Python</h4>
+                  <p>Teachnook (IIT Roorkee Cognizance&rsquo;24)</p>
+                </div>
+              </li>
+              <li>
+                <i class="fa-solid fa-circle-check"></i>
+                <div>
+                  <h4>Machine Learning with Python</h4>
+                  <p>Infosys Springboard</p>
+                </div>
+              </li>
+              <li>
+                <i class="fa-solid fa-circle-check"></i>
+                <div>
+                  <h4>Artificial Intelligence</h4>
+                  <p>Infosys Springboard</p>
+                </div>
+              </li>
+              <li>
+                <i class="fa-solid fa-circle-check"></i>
+                <div>
+                  <h4>Deep Learning</h4>
+                  <p>NPTEL</p>
+                </div>
+              </li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
 
-  <!-- Services Section -->
-  <section id="services" class="section bg-dark">
-    <h2 class="section-title" data-aos="flip-right">AI Solutions I Expertised</h2>
-    <div class="cards">
-      <div class="card" data-aos="flip-left">
-        <i class="fa-solid fa-microchip neon-icon"></i>
-        <h3>AI Model Development</h3>
-        <p>Custom ML/DL solutions for classification, regression, NLP, and more.</p>
-      </div>
-      <div class="card" data-aos="flip-left" data-aos-delay="100">
-        <i class="fa-solid fa-eye neon-icon"></i>
-        <h3>Computer Vision Projects</h3>
-        <p>Object detection, emotion recognition, image segmentation using CNNs and YOLO.</p>
-      </div>
-      <div class="card" data-aos="flip-left" data-aos-delay="200">
-        <i class="fa-solid fa-chart-line neon-icon"></i>
-        <h3>Predictive Analytics</h3>
-        <p>Intelligent data modeling, forecasting, and actionable insights from complex datasets.</p>
-      </div>
-    </div>
-  </section>
+    <!-- Skills Section -->
+    <section id="skills" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Tech Stack</span>
+          <h2 class="section-title">Technical Skills</h2>
+        </div>
 
-  <!-- Projects Section -->
-  <section id="projects" class="section">
-    <h2 class="section-title" data-aos="zoom-out">Projects That Speak</h2>
-    <div class="project-grid">
-      <div class="project-card" data-aos="zoom-in">
-        <img src="project1.jpeg" alt="Bank Insurance Prediction" class="project-img" height=100px width=200px>
-        <h3 style="color:#39FF14">Bank Insurance Prediction</h3>
-        <p><strong>Tools:</strong> Scikit-learn, Python</p>
-        <p>Predicting insurance eligibility based on customer profile and historical data.</p>
+        <div class="skills-grid">
+          <div class="skill-card"><i class="fa-brands fa-python"></i><span>Python</span></div>
+          <div class="skill-card"><i class="fa-solid fa-code"></i><span>C</span></div>
+          <div class="skill-card"><i class="fa-brands fa-java"></i><span>Java</span></div>
+          <div class="skill-card"><i class="fa-brands fa-html5"></i><span>HTML &amp; CSS</span></div>
+          <div class="skill-card"><i class="fa-solid fa-database"></i><span>SQL &amp; PostgreSQL</span></div>
+          <div class="skill-card"><i class="fa-solid fa-robot"></i><span>Machine Learning</span></div>
+          <div class="skill-card"><i class="fa-solid fa-network-wired"></i><span>Deep Learning</span></div>
+          <div class="skill-card"><i class="fa-solid fa-eye"></i><span>Computer Vision</span></div>
+          <div class="skill-card"><i class="fa-solid fa-bolt"></i><span>FastAPI, Flask &amp; Streamlit</span></div>
+          <div class="skill-card"><i class="fa-brands fa-github"></i><span>Git &amp; GitHub</span></div>
+          <div class="skill-card"><i class="fa-solid fa-square-root-variable"></i><span>DSA &amp; Data Science</span></div>
+        </div>
       </div>
-      <div class="project-card" data-aos="zoom-in" data-aos-delay="100">
-        <a href="https://www.behance.net/gallery/240749351/Movie-Recommendation-System-Using-Machine-Learning"><img src="project2.jpg" alt="Movie Recommendation" class="project-img"height=100px width=200px></a>
-        <h3 style="color:#39FF14">Movie Recommendation System</h3>
-        <p><strong>Tools:</strong> Cosine Similarity, pandas</p>
-        <p>Personalized recommendations using collaborative filtering techniques.</p>
-      </div>
-      <div class="project-card" data-aos="zoom-in" data-aos-delay="200">
-        <img src="project3.jpeg" alt="Drowsiness Detection" class="project-img" height=100px width=200px>
-        <h3 style="color:#39FF14">Live Drowsiness Detection</h3>
-        <p><strong>Tools:</strong> YOLO, EAR, CNN</p>
-        <p>Real-time eye blink detection using facial landmarks and CNNs.</p>
-      </div>
-      <div class="project-card" data-aos="zoom-in" data-aos-delay="300">
-        <img src="project4.jpg" alt="Image Classification" class="project-img"height=100px width=200px>
-        <h3 style="color:#39FF14">Image Classification on CIFAR Dataset</h3>
-        <p><strong>Tools:</strong> CNN, TensorFlow</p>
-        <p>Multiclass classification using deep convolutional networks.</p>
-      </div>
-      <div class="project-card" data-aos="zoom-in" data-aos-delay="400">
-        <img src="project5.jpg" alt="Text-to-Image Generator" class="project-img"height=100px width=200px>
-        <h3 style="color:#39FF14">Text-to-Image Generator with GANs</h3>
-        <p><strong>Tools:</strong> Stable Diffusion, GAN</p>
-        <p>Generative AI model that converts textual prompts into realistic images.</p>
-      </div>
-      <div class="project-card" data-aos="zoom-in" data-aos-delay="500">
-        <img src="project6.jpg" alt="Predictive Maintenance" class="project-img"height=100px width=200px>
-        <h3 style="color:#39FF14">Predictive Maintenance System</h3>
-        <p><strong>Tools:</strong> Numpy, pandas, scikit-learn, tensorflow, streamlit</p>
-        <p>Real-time sensor data and advanced analysis to predict equipment failures before they occur</p>
-      </div>
-      <div class="project-card" data-aos="zoom-in" data-aos-delay="500">
-        <img src="project7.jpeg" alt="whatsapp chat analyser" class="project-img"height=100px width=200px>
-        <h3 style="color:#39FF14">Whatsapp chat Analyser</h3>
-        <p><strong>Tools:</strong> Numpy, pandas, regular expressions,matplotlib,streamlit</p>
-        <p>Analyzing who are more active in the group , and what words are very commonly using in the chat etc.</p>
-      </div>
-      <div class="project-card" data-aos="zoom-in" data-aos-delay="500">
-        <img src="project8.jpeg" alt="employee salary prediction" class="project-img"height=100px width=200px>
-        <h3 style="color:#39FF14">Employee Salary prediction</h3>
-        <p><strong>Tools:</strong> Numpy, pandas, scikit-learn,matplotlib,streamlit</p>
-        <p>Predicting the Employees salary by using their education ,locality  etc.</p>
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Experience Section -->
-  <section id="experience" class="section bg-dark">
-    <h2 class="section-title" data-aos="zoom-out"> INTERNSHIPS</h2>
-    <div class="experience-card" data-aos="fade-up">
-      <h3>ML Intern – Teachnook</h3>
-      <small>Jun 2024 – Aug 2024</small>
-      <ul>
-        <li>Built classification and recommendation models</li>
-        <li>Developed GAN-based generators under IIT mentorship</li>
-      </ul>
-    </div>
-    <div class="experience-card" data-aos="fade-up" data-aos-delay="100">
-      <h3>AI/ML Intern – Null Class Edtech private limited</h3>
-      <small>Mar 2025 – May 2025</small>
-      <ul>
-        <li>Worked remotely on practical AI/ML systems and deployment-ready models</li>
-      </ul>
-    </div>
-    <div class="experience-card" data-aos="fade-up">
-      <h3>Artificial Intelligence & Machine Learning Intern – Edunet Foundation
-(In Collaboration with IBM skillsbuild and AICTE)</h3>
-      <small>Jun 2025 – Aug 2025</small>
-      <ul>
-        <li>Worked on AI/ML concepts and mini-projects using Python, NumPy, Pandas,scikit-learn</li>
-        <li>Gained hands-on experience in model building and deployment basics.</li>
-      </ul>
-      </div>
-      <div class="experience-card" data-aos="fade-up">
-      <h3>AI /ML INTERN -INFOSYS SPRINGBOARD</h3>
-      <small>Aug 2025-present</small>
-      <ul>
-        <li>Designing and Developing an AI-based predictive maintenance system capable of estimating the Remaining Useful Life
-(RUL) of industrial machinery using multivariate time-series sensor data.The system will be prototyped using the NASA
-CMAPSS dataset and structured to generalize across similar domains such as turbines, pumps, and motors.</li>
-      </ul>
-      </div>
-  </section>
+    <!-- Services / Expertise Section -->
+    <section id="services" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Capabilities</span>
+          <h2 class="section-title">AI Solutions &amp; Expertise</h2>
+        </div>
 
-  <!-- Contact Section -->
-  <section id="contact" class="section">
-    <h2 class="section-title">Get In Touch</h2>
-    <div class="contact-wrapper" data-aos="fade-up">
-      <div class="contact-info">
-        <p><i class="fas fa-phone neon-icon"></i> +91 8466035899</p>
-        <p><i class="fas fa-envelope neon-icon"></i> thrinaadhvarma999@gmail.com</p>
-        <p><i class="fab fa-linkedin neon-icon"></i> linkedin.com/in/thrinaadhvarma-gunje-a8bb95310</p>
+        <div class="services-grid">
+          <article class="service-card">
+            <div class="service-icon"><i class="fa-solid fa-microchip"></i></div>
+            <h3>AI Model Development</h3>
+            <p>End-to-end ML and Deep Learning pipelines for classification, regression, recommendation, and NLP workflows.</p>
+          </article>
+
+          <article class="service-card">
+            <div class="service-icon"><i class="fa-solid fa-eye"></i></div>
+            <h3>Computer Vision Systems</h3>
+            <p>Real-time object detection, facial landmark tracking, and image classification powered by CNNs and YOLO.</p>
+          </article>
+
+          <article class="service-card">
+            <div class="service-icon"><i class="fa-solid fa-chart-line"></i></div>
+            <h3>Predictive Analytics</h3>
+            <p>Multivariate time-series modeling, Remaining Useful Life (RUL) forecasting, and actionable insights from sensor data.</p>
+          </article>
+        </div>
       </div>
-      <form action="#" class="contact-form">
-        <input type="text" placeholder="Your Name" required/>
-        <input type="email" placeholder="Email Address" required/>
-        <input type="tel" placeholder="Phone Number" required/>
-        <textarea placeholder="Your Message" required></textarea>
-        <button type="submit" class="btn neon-btn">Send Message</button>
-      </form>
-    </div>
-  </section>
+    </section>
+
+    <!-- Projects Section (PostgreSQL Backed) -->
+    <section id="projects" class="section section-alt">
+      <div class="container">
+        <div class="projects-topbar">
+          <div>
+            <span class="section-eyebrow">Portfolio Showcase</span>
+            <h2 class="section-title align-left">Projects That Speak</h2>
+            <p class="section-hint">
+              Projects with a <span class="inline-live-pill">Live Prototype</span> badge open their deployed prototype when you click the image.
+            </p>
+          </div>
+          <button id="addProjectBtn" class="btn btn-primary" type="button">
+            <i class="fa-solid fa-plus"></i>
+            <span>Add New Project</span>
+          </button>
+        </div>
+
+        <div class="projects-toolbar">
+          <div id="categoryFilters" class="filter-pills" role="tablist" aria-label="Filter projects by category">
+            <button class="filter-pill active" data-category="All" type="button">All</button>
+          </div>
+          <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input
+              id="projectSearchInput"
+              type="search"
+              placeholder="Search projects or tools..."
+              aria-label="Search projects"
+            />
+          </div>
+        </div>
+
+        <div id="projectsGrid" class="project-grid" aria-live="polite">
+          <div class="loading-state">
+            <i class="fa-solid fa-circle-notch fa-spin"></i>
+            <span>Loading projects from PostgreSQL...</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Experience Section -->
+    <section id="experience" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Career Journey</span>
+          <h2 class="section-title">Internships &amp; Experience</h2>
+        </div>
+
+        <div class="experience-list">
+          <article class="experience-card">
+            <div class="exp-header">
+              <div>
+                <h3>AI / ML Intern &mdash; Infosys Springboard</h3>
+                <p class="exp-org">Predictive Maintenance &amp; Time-Series Modeling</p>
+              </div>
+              <span class="exp-date">Aug 2025 &ndash; Present</span>
+            </div>
+            <ul>
+              <li>
+                Designing and developing an AI-based predictive maintenance system capable of estimating the Remaining Useful Life (RUL) of industrial machinery using multivariate time-series sensor data, prototyped on the NASA CMAPSS dataset for turbines, pumps, and motors.
+              </li>
+            </ul>
+          </article>
+
+          <article class="experience-card">
+            <div class="exp-header">
+              <div>
+                <h3>AI &amp; ML Intern &mdash; Edunet Foundation</h3>
+                <p class="exp-org">In Collaboration with IBM SkillsBuild &amp; AICTE</p>
+              </div>
+              <span class="exp-date">Jun 2025 &ndash; Aug 2025</span>
+            </div>
+            <ul>
+              <li>Built AI/ML mini-projects using Python, NumPy, Pandas, and Scikit-learn.</li>
+              <li>Gained hands-on experience in model evaluation and deployment fundamentals.</li>
+            </ul>
+          </article>
+
+          <article class="experience-card">
+            <div class="exp-header">
+              <div>
+                <h3>AI / ML Intern &mdash; Null Class Edtech Pvt. Ltd.</h3>
+                <p class="exp-org">Remote</p>
+              </div>
+              <span class="exp-date">Mar 2025 &ndash; May 2025</span>
+            </div>
+            <ul>
+              <li>Worked remotely on practical AI/ML systems and deployment-ready model pipelines.</li>
+            </ul>
+          </article>
+
+          <article class="experience-card">
+            <div class="exp-header">
+              <div>
+                <h3>ML Intern &mdash; Teachnook</h3>
+                <p class="exp-org">IIT Roorkee Mentorship</p>
+              </div>
+              <span class="exp-date">Jun 2024 &ndash; Aug 2024</span>
+            </div>
+            <ul>
+              <li>Built classification and collaborative recommendation models.</li>
+              <li>Developed GAN-based generative image prototypes under IIT mentorship.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Connect</span>
+          <h2 class="section-title">Get In Touch</h2>
+          <p class="section-subtitle">
+            Have an AI/ML role, research collaboration, or project inquiry? Send a message directly&mdash;it goes straight to my PostgreSQL inbox.
+          </p>
+        </div>
+
+        <div class="contact-grid">
+          <div class="contact-cards">
+            <a href="tel:+918466035899" class="contact-item">
+              <div class="contact-icon"><i class="fa-solid fa-phone"></i></div>
+              <div>
+                <span>Phone</span>
+                <strong>+91 8466035899</strong>
+              </div>
+            </a>
+
+            <a href="mailto:thrinaadhvarma999@gmail.com" class="contact-item">
+              <div class="contact-icon"><i class="fa-solid fa-envelope"></i></div>
+              <div>
+                <span>Email</span>
+                <strong>thrinaadhvarma999@gmail.com</strong>
+              </div>
+            </a>
+
+            <a
+              href="https://www.linkedin.com/in/thrinaadhvarma-gunje-a8bb95310"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="contact-item"
+            >
+              <div class="contact-icon"><i class="fa-brands fa-linkedin-in"></i></div>
+              <div>
+                <span>LinkedIn</span>
+                <strong>linkedin.com/in/thrinaadhvarma-gunje-a8bb95310</strong>
+              </div>
+            </a>
+          </div>
+
+          <form id="contactForm" class="contact-form panel" novalidate>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="contactName">Your Name</label>
+                <input id="contactName" name="name" type="text" placeholder="Jane Doe" required minlength="2" />
+              </div>
+              <div class="form-group">
+                <label for="contactPhone">Phone Number</label>
+                <input id="contactPhone" name="phone" type="tel" placeholder="+91 98765 43210" required minlength="5" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="contactEmail">Email Address</label>
+              <input id="contactEmail" name="email" type="email" placeholder="jane@example.com" required />
+            </div>
+            <div class="form-group">
+              <label for="contactMessage">Message</label>
+              <textarea id="contactMessage" name="message" rows="4" placeholder="Tell me about your project or opportunity..." required minlength="5"></textarea>
+            </div>
+            <div id="contactFeedback" class="form-feedback hidden" role="status"></div>
+            <button id="contactSubmitBtn" type="submit" class="btn btn-primary btn-full">
+              <i class="fa-solid fa-paper-plane"></i>
+              <span>Send Message</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
 
   <!-- Footer -->
-  <footer>
-    <p>&copy; 2025 Gunje Thrinaadh Varma. All rights reserved.</p>
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>&copy; 2026 Gunje Thrinaadh Varma. Powered by FastAPI &amp; PostgreSQL.</p>
+      <div class="footer-links">
+        <a href="#home">Top</a>
+        <a href="#projects">Projects</a>
+        <a href="/resume" target="_blank" rel="noopener noreferrer">Resume</a>
+      </div>
+    </div>
   </footer>
 
-  <!-- Scripts -->
-  <script>
-    AOS.init({ duration: 2000, once: false });
-    window.addEventListener('scroll', () => {
-      document.getElementById('navbar').classList.toggle('sticky', window.scrollY > 50);
-    });
-  </script>
+  <!-- Admin Login Modal -->
+  <div id="adminLoginModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="adminLoginTitle">
+    <div class="modal-backdrop" data-close-modal="adminLoginModal"></div>
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h3 id="adminLoginTitle"><i class="fa-solid fa-shield-halved"></i> Portfolio Admin Access</h3>
+        <button class="modal-close" type="button" data-close-modal="adminLoginModal" aria-label="Close modal">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form id="adminLoginForm" class="modal-body">
+        <p class="modal-hint">
+          Sign in with your admin password (configured in <code>.env</code>) to add, edit, or delete projects and view contact messages.
+        </p>
+        <div class="form-group">
+          <label for="adminPasswordInput">Admin Password</label>
+          <input id="adminPasswordInput" type="password" placeholder="Enter admin password" required />
+        </div>
+        <div id="adminLoginError" class="form-feedback error hidden"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" data-close-modal="adminLoginModal">Cancel</button>
+          <button id="adminLoginSubmit" type="submit" class="btn btn-primary">Unlock Admin</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add / Edit Project Modal -->
+  <div id="projectModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="projectModalTitle">
+    <div class="modal-backdrop" data-close-modal="projectModal"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="projectModalTitle"><i class="fa-solid fa-folder-plus"></i> Add New Project</h3>
+        <button class="modal-close" type="button" data-close-modal="projectModal" aria-label="Close modal">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form id="projectForm" class="modal-body">
+        <input id="projectIdInput" type="hidden" />
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="projectTitleInput">Project Title *</label>
+            <input id="projectTitleInput" type="text" placeholder="e.g. AI Medical Diagnosis Assistant" required minlength="2" />
+          </div>
+          <div class="form-group">
+            <label for="projectCategoryInput">Category *</label>
+            <select id="projectCategoryInput">
+              <option value="AI / ML">AI / ML</option>
+              <option value="Machine Learning">Machine Learning</option>
+              <option value="Deep Learning">Deep Learning</option>
+              <option value="Computer Vision">Computer Vision</option>
+              <option value="Generative AI">Generative AI</option>
+              <option value="Predictive Analytics">Predictive Analytics</option>
+              <option value="Data Science">Data Science</option>
+              <option value="Full-Stack AI">Full-Stack AI</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="projectToolsInput">Tools &amp; Technologies * <span class="label-note">(comma-separated)</span></label>
+          <input id="projectToolsInput" type="text" placeholder="e.g. FastAPI, PostgreSQL, PyTorch, React" required minlength="2" />
+        </div>
+
+        <div class="form-group highlight-field">
+          <label for="projectLiveUrlInput">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            Deployed Project Prototype Link (Live URL)
+          </label>
+          <input
+            id="projectLiveUrlInput"
+            type="url"
+            placeholder="https://your-deployed-prototype.streamlit.app"
+          />
+          <small class="field-help">
+            Paste your live deployed prototype URL here. Clicking the project image will open this prototype in a new tab.
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label for="projectGithubUrlInput">GitHub Repository URL <span class="label-note">(optional)</span></label>
+          <input id="projectGithubUrlInput" type="url" placeholder="https://github.com/username/repo" />
+        </div>
+
+        <div class="form-group">
+          <label>Project Cover Image <span class="label-note">(upload file or paste image URL)</span></label>
+          <div class="image-input-grid">
+            <div>
+              <label for="projectImageFileInput" class="file-dropzone">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+                <span id="fileNameLabel">Choose image (JPG, PNG, WEBP, max 5MB)</span>
+                <input id="projectImageFileInput" type="file" accept=".jpg,.jpeg,.png,.webp,.gif" hidden />
+              </label>
+            </div>
+            <div>
+              <input id="projectImageUrlInput" type="url" placeholder="Or paste image URL (https://...)" />
+            </div>
+          </div>
+          <div id="imagePreviewWrap" class="image-preview hidden">
+            <img id="imagePreviewImg" src="" alt="Project preview" />
+            <button id="clearImageBtn" type="button" class="btn btn-ghost btn-sm">Remove image</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="projectDescInput">Project Description *</label>
+          <textarea
+            id="projectDescInput"
+            rows="3"
+            placeholder="Describe what the project does, the problem solved, and key results..."
+            required
+            minlength="10"
+          ></textarea>
+        </div>
+
+        <div id="projectFormError" class="form-feedback error hidden"></div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" data-close-modal="projectModal">Cancel</button>
+          <button id="projectSubmitBtn" type="submit" class="btn btn-primary">
+            <i class="fa-solid fa-check"></i>
+            <span>Save Project</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Contact Messages Inbox Modal -->
+  <div id="inboxModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="inboxModalTitle">
+    <div class="modal-backdrop" data-close-modal="inboxModal"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="inboxModalTitle"><i class="fa-regular fa-envelope"></i> Contact Messages Inbox</h3>
+        <button class="modal-close" type="button" data-close-modal="inboxModal" aria-label="Close modal">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="inboxList" class="modal-body inbox-list">
+        <p class="modal-hint">Loading messages...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="/static/app.js"></script>
 </body>
 </html>
-
