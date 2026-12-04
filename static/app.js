@@ -19,6 +19,10 @@ const state = {
 };
 
 const els = {
+  cinematicIntro: document.getElementById('cinematicIntro'),
+  navWipeOverlay: document.getElementById('navWipeOverlay'),
+  navWipeLabel: document.getElementById('navWipeLabel'),
+  chapterRail: document.getElementById('chapterRail'),
   scrollProgress: document.getElementById('scrollProgress'),
   neuralCanvas: document.getElementById('neuralCanvas'),
   navbar: document.getElementById('navbar'),
@@ -240,15 +244,108 @@ function initScrollEffects() {
   onScroll();
 }
 
+function initCinematicIntro() {
+  const intro = els.cinematicIntro;
+  if (!intro) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    intro.remove();
+    return;
+  }
+  setTimeout(() => {
+    intro.classList.add('is-done');
+    setTimeout(() => intro.remove(), 700);
+  }, 900);
+}
+
+const CHAPTER_LABELS = {
+  '#home': 'Intro • Home',
+  '#about': 'Chapter 01 • Education & Achievements',
+  '#skills': 'Chapter 02 • Technical Skills',
+  '#services': 'Chapter 03 • Core Expertise',
+  '#projects': 'Chapter 04 • Projects Showcase',
+  '#experience': 'Chapter 05 • Jobs & Internships',
+  '#contact': 'Chapter 06 • Connect',
+};
+
+function triggerNavWipe(targetHash) {
+  if (!els.navWipeOverlay || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    return;
+  }
+  const label = CHAPTER_LABELS[targetHash] || 'Navigating';
+  els.navWipeLabel.textContent = label;
+  els.navWipeOverlay.classList.remove('active');
+  void els.navWipeOverlay.offsetWidth;
+  els.navWipeOverlay.classList.add('active');
+}
+
+function initSectionNavigationAndScrollSpy() {
+  document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+    anchor.addEventListener('click', (e) => {
+      const href = anchor.getAttribute('href');
+      if (!href || href.length < 2) return;
+      const target = document.querySelector(href);
+      if (!target) return;
+      e.preventDefault();
+      triggerNavWipe(href);
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
+  const sections = ['home', 'about', 'skills', 'services', 'projects', 'experience', 'contact']
+    .map((id) => document.getElementById(id))
+    .filter(Boolean);
+
+  const navLinks = document.querySelectorAll('.nav-links a[href^="#"]');
+  const railDots = document.querySelectorAll('.rail-dot[data-section]');
+
+  const setActiveSection = (id) => {
+    navLinks.forEach((a) => a.classList.toggle('active', a.getAttribute('href') === `#${id}`));
+    railDots.forEach((dot) => dot.classList.toggle('active', dot.dataset.section === id));
+  };
+
+  if ('IntersectionObserver' in window) {
+    const spy = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setActiveSection(entry.target.id);
+          }
+        });
+      },
+      { rootMargin: '-40% 0px -48% 0px', threshold: 0 }
+    );
+    sections.forEach((sec) => spy.observe(sec));
+  }
+}
+
 function bindSpotlightCards(root = document) {
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   root.querySelectorAll('.spotlight-card').forEach((card) => {
     if (card.dataset.spotlightBound) return;
     card.dataset.spotlightBound = '1';
+    const isTiltCard =
+      !reduced &&
+      (card.classList.contains('project-card') || card.classList.contains('service-card'));
+
     card.addEventListener('mousemove', (e) => {
       const rect = card.getBoundingClientRect();
-      card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
-      card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      card.style.setProperty('--mouse-x', `${x}px`);
+      card.style.setProperty('--mouse-y', `${y}px`);
+
+      if (isTiltCard) {
+        const rotateY = ((x / rect.width) - 0.5) * 6;
+        const rotateX = ((y / rect.height) - 0.5) * -6;
+        card.style.transform = `perspective(900px) translateY(-6px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
+      }
     });
+
+    if (isTiltCard) {
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = '';
+      });
+    }
   });
 }
 
@@ -342,12 +439,16 @@ function updateAdminUI() {
     els.inboxBtn.classList.remove('hidden');
     els.editProfileBtn.classList.remove('hidden');
     els.portraitEditBtn.classList.remove('hidden');
+    els.addProjectBtn.classList.remove('hidden');
+    els.addExperienceBtn.classList.remove('hidden');
     loadUnreadCount();
   } else {
     els.adminAuthBtn.innerHTML = '<i class="fa-solid fa-lock"></i><span>Admin</span>';
     els.inboxBtn.classList.add('hidden');
     els.editProfileBtn.classList.add('hidden');
     els.portraitEditBtn.classList.add('hidden');
+    els.addProjectBtn.classList.add('hidden');
+    els.addExperienceBtn.classList.add('hidden');
     els.unreadBadge.classList.add('hidden');
   }
   renderProjects();
@@ -1302,9 +1403,11 @@ els.contactForm.addEventListener('submit', async (e) => {
 
 // Initialize on load
 (async function init() {
+  initCinematicIntro();
   initNeuralCanvas();
   initRevealObserver();
   initScrollEffects();
+  initSectionNavigationAndScrollSpy();
   bindSpotlightCards();
   await verifyExistingSession();
   await Promise.all([loadProfile(), loadProjects(), loadExperiences()]);

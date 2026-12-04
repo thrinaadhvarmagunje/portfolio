@@ -18,6 +18,46 @@
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
+  <!-- Movie-Style Opening Title Curtain -->
+  <div id="cinematicIntro" class="cinematic-intro" aria-hidden="true">
+    <div class="intro-scanline"></div>
+    <div class="intro-center">
+      <div class="intro-logo-ring">
+        <svg viewBox="0 0 120 120" fill="none">
+          <circle cx="60" cy="60" r="54" stroke="url(#introGrad)" stroke-width="2" stroke-dasharray="10 8" />
+          <circle cx="60" cy="60" r="44" stroke="rgba(56,189,248,0.35)" stroke-width="1" />
+          <defs>
+            <linearGradient id="introGrad" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#34d399" />
+              <stop offset="1" stop-color="#38bdf8" />
+            </linearGradient>
+          </defs>
+        </svg>
+        <span class="intro-monogram">TV</span>
+      </div>
+      <div class="intro-title">THRINAADH VARMA GUNJE</div>
+      <div class="intro-subtitle">AI / ML &bull; LANGGRAPH &bull; FULL STACK</div>
+      <div class="intro-progress-track"><div class="intro-progress-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- Navigation Section-Transition Wipe Overlay -->
+  <div id="navWipeOverlay" class="nav-wipe-overlay" aria-hidden="true">
+    <div class="nav-wipe-beam"></div>
+    <div id="navWipeLabel" class="nav-wipe-label"></div>
+  </div>
+
+  <!-- Vertical Cinematic Chapter Rail (Desktop) -->
+  <aside id="chapterRail" class="chapter-rail" aria-label="Section chapters">
+    <a href="#home" class="rail-dot active" data-section="home" data-chapter="Intro"><span class="rail-tip">Intro</span></a>
+    <a href="#about" class="rail-dot" data-section="about" data-chapter="Chapter 01 • Education"><span class="rail-tip">01 Education</span></a>
+    <a href="#skills" class="rail-dot" data-section="skills" data-chapter="Chapter 02 • Tech Stack"><span class="rail-tip">02 Skills</span></a>
+    <a href="#services" class="rail-dot" data-section="services" data-chapter="Chapter 03 • Expertise"><span class="rail-tip">03 Expertise</span></a>
+    <a href="#projects" class="rail-dot" data-section="projects" data-chapter="Chapter 04 • Projects"><span class="rail-tip">04 Projects</span></a>
+    <a href="#experience" class="rail-dot" data-section="experience" data-chapter="Chapter 05 • Career"><span class="rail-tip">05 Career</span></a>
+    <a href="#contact" class="rail-dot" data-section="contact" data-chapter="Chapter 06 • Contact"><span class="rail-tip">06 Contact</span></a>
+  </aside>
+
   <!-- Cinematic Scroll Progress Bar -->
   <div class="scroll-progress-track" aria-hidden="true">
     <div id="scrollProgress" class="scroll-progress-bar"></div>
@@ -205,6 +245,21 @@
     </section>
 
     <!-- About Section -->
+    <div class="section-circuit-divider" aria-hidden="true">
+      <svg viewBox="0 0 1200 44" preserveAspectRatio="none">
+        <path d="M0 22 H420 L450 8 H750 L780 22 H1200" stroke="url(#divGrad)" stroke-width="1.5" fill="none" />
+        <circle cx="450" cy="8" r="3.5" fill="#34d399" />
+        <circle cx="750" cy="8" r="3.5" fill="#38bdf8" />
+        <defs>
+          <linearGradient id="divGrad" x1="0" y1="0" x2="1200" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#10b981" stop-opacity="0" />
+            <stop offset="35%" stop-color="#34d399" stop-opacity="0.6" />
+            <stop offset="65%" stop-color="#38bdf8" stop-opacity="0.6" />
+            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
     <section id="about" class="section">
       <div class="container">
         <div class="section-header" data-reveal="fade-up">
@@ -499,6 +554,21 @@
     </section>
 
     <!-- Projects Section (PostgreSQL Backed) -->
+    <div class="section-circuit-divider" aria-hidden="true">
+      <svg viewBox="0 0 1200 44" preserveAspectRatio="none">
+        <path d="M0 22 H360 L392 34 H808 L840 22 H1200" stroke="url(#divGrad2)" stroke-width="1.5" fill="none" />
+        <circle cx="392" cy="34" r="3.5" fill="#38bdf8" />
+        <circle cx="808" cy="34" r="3.5" fill="#34d399" />
+        <defs>
+          <linearGradient id="divGrad2" x1="0" y1="0" x2="1200" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0" />
+            <stop offset="35%" stop-color="#38bdf8" stop-opacity="0.6" />
+            <stop offset="65%" stop-color="#34d399" stop-opacity="0.6" />
+            <stop offset="100%" stop-color="#10b981" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
     <section id="projects" class="section section-alt">
       <div class="container">
         <div class="projects-topbar" data-reveal="fade-up">
@@ -509,7 +579,7 @@
               Projects with a <span class="inline-live-pill">Live Prototype</span> badge open their deployed prototype when you click the image.
             </p>
           </div>
-          <button id="addProjectBtn" class="btn btn-primary" type="button">
+          <button id="addProjectBtn" class="btn btn-primary hidden" type="button">
             <i class="fa-solid fa-plus"></i>
             <span>Add New Project</span>
           </button>
@@ -550,7 +620,7 @@
               Professional roles, industry internships, and applied AI/ML engineering milestones.
             </p>
           </div>
-          <button id="addExperienceBtn" class="btn btn-primary" type="button">
+          <button id="addExperienceBtn" class="btn btn-primary hidden" type="button">
             <i class="fa-solid fa-briefcase"></i>
             <span>Add Job / Internship</span>
           </button>

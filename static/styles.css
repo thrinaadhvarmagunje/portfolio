@@ -78,6 +78,248 @@ textarea {
 }
 
 /* ==========================================================================
+   Movie-Style Opening Title Curtain, Nav Wipe & Chapter Rail
+   ========================================================================== */
+.cinematic-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  background: radial-gradient(circle at 50% 45%, #0c172a 0%, #03060d 75%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cinematic-intro.is-done {
+  opacity: 0;
+  transform: scale(1.06);
+  pointer-events: none;
+}
+
+.intro-scanline {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(52, 211, 153, 0.08) 50%,
+    transparent 100%
+  );
+  height: 160px;
+  animation: introSweep 1.1s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes introSweep {
+  0% { transform: translateY(-180px); }
+  100% { transform: translateY(100vh); }
+}
+
+.intro-center {
+  text-align: center;
+  padding: 2rem;
+}
+
+.intro-logo-ring {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  margin: 0 auto 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.intro-logo-ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: spinSlow 6s linear infinite;
+}
+
+.intro-monogram {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--accent-bright), var(--accent-cyan));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  letter-spacing: -0.04em;
+}
+
+.intro-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 3vw, 1.75rem);
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  color: var(--text-primary);
+  margin-bottom: 0.45rem;
+  animation: introTextReveal 0.6s ease both;
+}
+
+.intro-subtitle {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.2em;
+  color: var(--accent-bright);
+  margin-bottom: 1.4rem;
+}
+
+.intro-progress-track {
+  width: min(260px, 70vw);
+  height: 3px;
+  margin: 0 auto;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.intro-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--accent), var(--accent-cyan));
+  animation: introProgress 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes introProgress {
+  to { width: 100%; }
+}
+
+@keyframes introTextReveal {
+  from { opacity: 0; letter-spacing: 0.36em; filter: blur(6px); }
+  to { opacity: 1; letter-spacing: 0.22em; filter: blur(0); }
+}
+
+/* Navigation Chapter Wipe Overlay */
+.nav-wipe-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 4000;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+}
+
+.nav-wipe-overlay.active {
+  animation: wipeFlash 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nav-wipe-beam {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(16, 185, 129, 0.14) 48%,
+    rgba(56, 189, 248, 0.16) 52%,
+    transparent 80%
+  );
+  transform: translateX(-100%);
+}
+
+.nav-wipe-overlay.active .nav-wipe-beam {
+  animation: beamSweep 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nav-wipe-label {
+  padding: 0.55rem 1.35rem;
+  border-radius: 999px;
+  background: rgba(5, 9, 18, 0.88);
+  border: 1px solid var(--border-strong);
+  color: var(--accent-bright);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(12px);
+}
+
+@keyframes wipeFlash {
+  0% { opacity: 0; }
+  25% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes beamSweep {
+  0% { transform: translateX(-85%); }
+  100% { transform: translateX(85%); }
+}
+
+/* Vertical Cinematic Chapter Rail */
+.chapter-rail {
+  position: fixed;
+  right: 1.35rem;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 900;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.rail-dot {
+  position: relative;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(148, 163, 184, 0.32);
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.rail-dot:hover,
+.rail-dot.active {
+  background: var(--accent-bright);
+  border-color: var(--accent-bright);
+  transform: scale(1.35);
+  box-shadow: 0 0 14px rgba(52, 211, 153, 0.85);
+}
+
+.rail-tip {
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%) translateX(6px);
+  padding: 0.22rem 0.6rem;
+  border-radius: 6px;
+  background: rgba(5, 9, 18, 0.92);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.rail-dot:hover .rail-tip {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+/* Section SVG Circuit Dividers */
+.section-circuit-divider {
+  width: 100%;
+  height: 44px;
+  overflow: hidden;
+  opacity: 0.8;
+}
+
+.section-circuit-divider svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ==========================================================================
    Cinematic Scroll Progress, Neural Canvas & Ambient Graphics
    ========================================================================== */
 .scroll-progress-track {
@@ -420,15 +662,36 @@ textarea {
 }
 
 .nav-links a {
+  position: relative;
   color: var(--text-secondary);
   font-size: 0.9rem;
   font-weight: 500;
+  padding: 0.25rem 0;
   transition: color 0.2s ease;
+}
+
+.nav-links a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent-bright), var(--accent-cyan));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .nav-links a:hover,
 .nav-links a.active {
   color: var(--accent-bright);
+}
+
+.nav-links a:hover::after,
+.nav-links a.active::after {
+  transform: scaleX(1);
 }
 
 .nav-actions {
@@ -1920,6 +2183,11 @@ textarea {
    Reduced Motion & Responsive
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
+  .cinematic-intro,
+  .nav-wipe-overlay {
+    display: none !important;
+  }
+
   .hero-anim,
   [data-reveal] {
     opacity: 1 !important;
@@ -1936,6 +2204,12 @@ textarea {
   .svg-pulse,
   .status-dot {
     animation: none !important;
+  }
+}
+
+@media (max-width: 1180px) {
+  .chapter-rail {
+    display: none;
   }
 }
 
