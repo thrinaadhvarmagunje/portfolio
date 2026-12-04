@@ -335,11 +335,12 @@ function initGSAPScrollAnimations() {
   });
 
   // 4. About left & right panels cinematic glide
+  const isMobile = window.innerWidth < 768;
   const aboutPanels = document.querySelectorAll('#about .panel');
   if (aboutPanels[0]) {
     gsap.fromTo(
       aboutPanels[0],
-      { x: -64, y: 24, opacity: 0, rotateY: 6 },
+      isMobile ? { y: 38, opacity: 0 } : { x: -64, y: 24, opacity: 0, rotateY: 6 },
       {
         x: 0,
         y: 0,
@@ -349,7 +350,7 @@ function initGSAPScrollAnimations() {
         ease: 'power3.out',
         scrollTrigger: {
           trigger: aboutPanels[0],
-          start: 'top 85%',
+          start: 'top 88%',
           toggleActions: 'play none none reverse',
         },
       }
@@ -358,7 +359,7 @@ function initGSAPScrollAnimations() {
   if (aboutPanels[1]) {
     gsap.fromTo(
       aboutPanels[1],
-      { x: 64, y: 24, opacity: 0, rotateY: -6 },
+      isMobile ? { y: 38, opacity: 0 } : { x: 64, y: 24, opacity: 0, rotateY: -6 },
       {
         x: 0,
         y: 0,
@@ -368,7 +369,7 @@ function initGSAPScrollAnimations() {
         ease: 'power3.out',
         scrollTrigger: {
           trigger: aboutPanels[1],
-          start: 'top 85%',
+          start: 'top 88%',
           toggleActions: 'play none none reverse',
         },
       }
@@ -382,16 +383,17 @@ function initGSAPScrollAnimations() {
   // 6. Contact cards & form entrance
   gsap.fromTo(
     '.contact-item',
-    { x: -48, opacity: 0 },
+    isMobile ? { y: 28, opacity: 0 } : { x: -48, opacity: 0 },
     {
       x: 0,
+      y: 0,
       opacity: 1,
       duration: 0.65,
       stagger: 0.08,
       ease: 'power3.out',
       scrollTrigger: {
         trigger: '.contact-cards',
-        start: 'top 85%',
+        start: 'top 88%',
         toggleActions: 'play none none reverse',
       },
     }
@@ -399,7 +401,7 @@ function initGSAPScrollAnimations() {
 
   gsap.fromTo(
     '#contactForm',
-    { x: 56, y: 20, opacity: 0 },
+    isMobile ? { y: 34, opacity: 0 } : { x: 56, y: 20, opacity: 0 },
     {
       x: 0,
       y: 0,
@@ -408,7 +410,7 @@ function initGSAPScrollAnimations() {
       ease: 'power3.out',
       scrollTrigger: {
         trigger: '#contactForm',
-        start: 'top 85%',
+        start: 'top 88%',
         toggleActions: 'play none none reverse',
       },
     }
@@ -430,11 +432,9 @@ function refreshDynamicScrollAnimations(root = document) {
     ScrollTrigger.getAll()
       .filter((st) => st.vars && st.vars.id === 'exp-batch')
       .forEach((st) => st.kill());
-    setupBatchReveal(els.experienceList.querySelectorAll('.experience-card'), 'exp-batch', {
-      x: -48,
-      y: 22,
-      opacity: 0,
-    });
+    const expFrom =
+      window.innerWidth < 768 ? { y: 32, opacity: 0 } : { x: -48, y: 22, opacity: 0 };
+    setupBatchReveal(els.experienceList.querySelectorAll('.experience-card'), 'exp-batch', expFrom);
   }
 
   ScrollTrigger.refresh();
@@ -550,10 +550,13 @@ function initSectionNavigationAndScrollSpy() {
 }
 
 function bindSpotlightCards(root = document) {
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduced = isReducedMotion();
+  const canHover = window.matchMedia('(hover: hover)').matches;
   root.querySelectorAll('.spotlight-card').forEach((card) => {
     if (card.dataset.spotlightBound) return;
     card.dataset.spotlightBound = '1';
+    if (!canHover) return;
+
     const isTiltCard =
       !reduced &&
       (card.classList.contains('project-card') || card.classList.contains('service-card'));
@@ -1334,6 +1337,24 @@ els.navMenu.querySelectorAll('a').forEach((link) => {
     els.navMenu.classList.remove('open');
     els.mobileMenuBtn.setAttribute('aria-expanded', 'false');
   });
+});
+
+document.addEventListener('click', (e) => {
+  if (
+    els.navMenu.classList.contains('open') &&
+    !els.navMenu.contains(e.target) &&
+    !els.mobileMenuBtn.contains(e.target)
+  ) {
+    els.navMenu.classList.remove('open');
+    els.mobileMenuBtn.setAttribute('aria-expanded', 'false');
+  }
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    els.navMenu.classList.remove('open');
+    els.mobileMenuBtn.setAttribute('aria-expanded', 'false');
+  }
 });
 
 document.querySelectorAll('[data-close-modal]').forEach((trigger) => {
