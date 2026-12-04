@@ -173,11 +173,25 @@ async function parseErrorMessage(response, fallback) {
 }
 
 /* --------------------------------------------------------------------------
-   Cinematic Scroll Choreography, Parallax, Spotlight & Neural Canvas
+   Cinematic Scroll Choreography (GSAP ScrollTrigger + Fallback), Parallax & Neural Canvas
    -------------------------------------------------------------------------- */
 let revealObserver = null;
+let scrollVelocity = 0;
+
+function isReducedMotion() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function hasGSAP() {
+  return typeof window.gsap !== 'undefined' && typeof window.ScrollTrigger !== 'undefined';
+}
 
 function initRevealObserver() {
+  if (hasGSAP() && !isReducedMotion()) {
+    document.body.classList.add('gsap-active');
+    return;
+  }
+
   if (!('IntersectionObserver' in window)) {
     document.querySelectorAll('[data-reveal]').forEach((el) => el.classList.add('revealed'));
     return;
@@ -188,26 +202,32 @@ function initRevealObserver() {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
           entry.target.classList.add('revealed');
-          revealObserver.unobserve(entry.target);
+        } else if (entry.boundingClientRect.top > window.innerHeight * 0.85) {
+          entry.target.classList.remove('revealed');
         }
       });
     },
-    { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+    { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
   );
 
   observeReveals();
 }
 
 function observeReveals(root = document) {
+  if (hasGSAP() && !isReducedMotion()) {
+    refreshDynamicScrollAnimations(root);
+    return;
+  }
+
   const staggerContainers = root.querySelectorAll('[data-stagger-grid]');
   staggerContainers.forEach((container) => {
     const items = container.querySelectorAll('[data-reveal]');
     items.forEach((el, idx) => {
-      el.style.setProperty('--reveal-delay', `${Math.min(idx * 0.07, 0.48)}s`);
+      el.style.setProperty('--reveal-delay', `${Math.min(idx * 0.06, 0.36)}s`);
     });
   });
 
-  root.querySelectorAll('[data-reveal]:not(.revealed)').forEach((el) => {
+  root.querySelectorAll('[data-reveal]').forEach((el) => {
     if (revealObserver) {
       revealObserver.observe(el);
     } else {
@@ -216,12 +236,221 @@ function observeReveals(root = document) {
   });
 }
 
+function setupBatchReveal(targets, batchId, fromVars = { y: 58, scale: 0.92, opacity: 0, rotateX: 8 }) {
+  const { gsap, ScrollTrigger } = window;
+  const list = gsap.utils.toArray(targets);
+  if (list.length === 0) return;
+
+  gsap.set(list, fromVars);
+  const showBatch = (batch) =>
+    gsap.to(batch, {
+      x: 0,
+      y: 0,
+      scale: 1,
+      opacity: 1,
+      rotateX: 0,
+      duration: 0.72,
+      stagger: 0.08,
+      ease: 'power3.out',
+      overwrite: true,
+    });
+
+  ScrollTrigger.batch(list, {
+    id: batchId,
+    start: 'top 90%',
+    onEnter: showBatch,
+    onEnterBack: showBatch,
+    onLeaveBack: (batch) =>
+      gsap.to(batch, { ...fromVars, duration: 0.32, overwrite: true }),
+  });
+}
+
+function initGSAPScrollAnimations() {
+  if (!hasGSAP() || isReducedMotion()) return;
+  const { gsap, ScrollTrigger } = window;
+  gsap.registerPlugin(ScrollTrigger);
+
+  // 1. Scrubbed Hero depth parallax when scrolling down into Chapter 01
+  gsap.to('.hero-content', {
+    y: -55,
+    scale: 0.96,
+    opacity: 0.25,
+    ease: 'none',
+    scrollTrigger: {
+      trigger: '#home',
+      start: 'top top',
+      end: 'bottom top',
+      scrub: 0.9,
+    },
+  });
+
+  gsap.to('.hud-orbit-wrap', {
+    y: -40,
+    rotation: 18,
+    scale: 0.94,
+    ease: 'none',
+    scrollTrigger: {
+      trigger: '#home',
+      start: 'top top',
+      end: 'bottom top',
+      scrub: 1,
+    },
+  });
+
+  // 2. Scrubbed SVG circuit dividers drawing on scroll
+  document.querySelectorAll('.section-circuit-divider path').forEach((path) => {
+    const len = path.getTotalLength ? path.getTotalLength() : 1200;
+    path.style.strokeDasharray = `${len}`;
+    path.style.strokeDashoffset = `${len}`;
+    gsap.to(path, {
+      strokeDashoffset: 0,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: path.closest('.section-circuit-divider'),
+        start: 'top 92%',
+        end: 'top 42%',
+        scrub: 0.8,
+      },
+    });
+  });
+
+  // 3. Chapter section headers & topbars
+  gsap.utils.toArray('.section-header, .projects-topbar').forEach((header) => {
+    gsap.fromTo(
+      header,
+      { y: 42, opacity: 0 },
+      {
+        y: 0,
+        opacity: 1,
+        duration: 0.8,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: header,
+          start: 'top 86%',
+          end: 'top 50%',
+          toggleActions: 'play none none reverse',
+        },
+      }
+    );
+  });
+
+  // 4. About left & right panels cinematic glide
+  const aboutPanels = document.querySelectorAll('#about .panel');
+  if (aboutPanels[0]) {
+    gsap.fromTo(
+      aboutPanels[0],
+      { x: -64, y: 24, opacity: 0, rotateY: 6 },
+      {
+        x: 0,
+        y: 0,
+        opacity: 1,
+        rotateY: 0,
+        duration: 0.85,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: aboutPanels[0],
+          start: 'top 85%',
+          toggleActions: 'play none none reverse',
+        },
+      }
+    );
+  }
+  if (aboutPanels[1]) {
+    gsap.fromTo(
+      aboutPanels[1],
+      { x: 64, y: 24, opacity: 0, rotateY: -6 },
+      {
+        x: 0,
+        y: 0,
+        opacity: 1,
+        rotateY: 0,
+        duration: 0.85,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: aboutPanels[1],
+          start: 'top 85%',
+          toggleActions: 'play none none reverse',
+        },
+      }
+    );
+  }
+
+  // 5. Staggered 3D wave for Skills & Expertise cards
+  setupBatchReveal('.skill-category-card', 'skill-batch');
+  setupBatchReveal('.service-card', 'service-batch');
+
+  // 6. Contact cards & form entrance
+  gsap.fromTo(
+    '.contact-item',
+    { x: -48, opacity: 0 },
+    {
+      x: 0,
+      opacity: 1,
+      duration: 0.65,
+      stagger: 0.08,
+      ease: 'power3.out',
+      scrollTrigger: {
+        trigger: '.contact-cards',
+        start: 'top 85%',
+        toggleActions: 'play none none reverse',
+      },
+    }
+  );
+
+  gsap.fromTo(
+    '#contactForm',
+    { x: 56, y: 20, opacity: 0 },
+    {
+      x: 0,
+      y: 0,
+      opacity: 1,
+      duration: 0.8,
+      ease: 'power3.out',
+      scrollTrigger: {
+        trigger: '#contactForm',
+        start: 'top 85%',
+        toggleActions: 'play none none reverse',
+      },
+    }
+  );
+}
+
+function refreshDynamicScrollAnimations(root = document) {
+  if (!hasGSAP() || isReducedMotion()) return;
+  const { ScrollTrigger } = window;
+
+  if (root === els.projectsGrid || root === document) {
+    ScrollTrigger.getAll()
+      .filter((st) => st.vars && st.vars.id === 'project-batch')
+      .forEach((st) => st.kill());
+    setupBatchReveal(els.projectsGrid.querySelectorAll('.project-card'), 'project-batch');
+  }
+
+  if (root === els.experienceList || root === document) {
+    ScrollTrigger.getAll()
+      .filter((st) => st.vars && st.vars.id === 'exp-batch')
+      .forEach((st) => st.kill());
+    setupBatchReveal(els.experienceList.querySelectorAll('.experience-card'), 'exp-batch', {
+      x: -48,
+      y: 22,
+      opacity: 0,
+    });
+  }
+
+  ScrollTrigger.refresh();
+}
+
 function initScrollEffects() {
-  const parallaxEls = document.querySelectorAll('[data-parallax]');
+  const parallaxOrbs = document.querySelectorAll('.orb[data-parallax]');
+  let lastScrollY = window.scrollY;
   let ticking = false;
 
   const onScroll = () => {
     const scrollTop = window.scrollY;
+    const delta = scrollTop - lastScrollY;
+    lastScrollY = scrollTop;
+    scrollVelocity = Math.max(-18, Math.min(18, delta * 0.45));
+
     const docHeight = document.documentElement.scrollHeight - window.innerHeight;
     const progress = docHeight > 0 ? Math.min((scrollTop / docHeight) * 100, 100) : 0;
     if (els.scrollProgress) {
@@ -232,7 +461,7 @@ function initScrollEffects() {
 
     if (!ticking) {
       window.requestAnimationFrame(() => {
-        parallaxEls.forEach((el) => {
+        parallaxOrbs.forEach((el) => {
           const speed = parseFloat(el.dataset.parallax || '0');
           el.style.transform = `translate3d(0, ${scrollTop * speed}px, 0)`;
         });
@@ -393,10 +622,11 @@ function initNeuralCanvas() {
     for (let i = 0; i < particles.length; i += 1) {
       const p = particles[i];
       p.x += p.vx;
-      p.y += p.vy;
+      p.y += p.vy - scrollVelocity * 0.14;
 
       if (p.x < 0 || p.x > width) p.vx *= -1;
-      if (p.y < 0 || p.y > height) p.vy *= -1;
+      if (p.y < 0) p.y = height;
+      if (p.y > height) p.y = 0;
 
       const dxMouse = pointer.x - p.x;
       const dyMouse = pointer.y - p.y;
@@ -426,6 +656,7 @@ function initNeuralCanvas() {
       }
     }
 
+    scrollVelocity *= 0.92;
     window.requestAnimationFrame(tick);
   }
 
@@ -1459,6 +1690,7 @@ els.contactForm.addEventListener('submit', async (e) => {
   initCinematicIntro();
   initNeuralCanvas();
   initRevealObserver();
+  initGSAPScrollAnimations();
   initScrollEffects();
   initSectionNavigationAndScrollSpy();
   bindSpotlightCards();

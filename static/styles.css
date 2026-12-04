@@ -414,8 +414,7 @@ textarea {
 .hero-anim {
   opacity: 0;
   transform: translateY(28px) scale(0.98);
-  filter: blur(8px);
-  animation: heroReveal 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: heroReveal 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   animation-delay: var(--hero-delay, 0s);
 }
 
@@ -423,41 +422,43 @@ textarea {
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
-    filter: blur(0);
   }
 }
 
 [data-reveal] {
   opacity: 0;
-  filter: blur(8px);
   transition:
-    opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1),
-    filter 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+    opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
   transition-delay: var(--reveal-delay, 0s);
-  will-change: opacity, transform, filter;
+  will-change: opacity, transform;
 }
 
 [data-reveal="fade-up"] {
-  transform: translateY(44px) scale(0.97);
+  transform: perspective(900px) translateY(48px) rotateX(6deg) scale(0.96);
 }
 
 [data-reveal="slide-left"] {
-  transform: translateX(48px);
+  transform: translateX(56px);
 }
 
 [data-reveal="slide-right"] {
-  transform: translateX(-48px);
+  transform: translateX(-56px);
 }
 
 [data-reveal="zoom-in"] {
-  transform: scale(0.88) translateY(20px);
+  transform: scale(0.88) translateY(24px);
 }
 
 [data-reveal].revealed {
   opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
-  filter: blur(0);
+  transform: perspective(900px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
+}
+
+body.gsap-active [data-reveal] {
+  opacity: 1;
+  transform: none;
+  transition: none;
 }
 
 /* Interactive Spotlight Card Glow */
