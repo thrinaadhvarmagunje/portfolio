@@ -55,3 +55,18 @@ ALLOWED_ROOT_MEDIA: set[str] = {
     "project7.jpeg",
 }
 RESUME_FILENAME: str = "THRINAADH_VARMA_GUNJE_RESUME.pdf"
+
+# Admin notification channels (Email via SMTP, Phone SMS/WhatsApp via Twilio, Push via ntfy)
+ADMIN_NOTIFY_EMAIL: str = os.getenv("ADMIN_NOTIFY_EMAIL", "gunjethrinaadhvarma999@gmail.com").strip()
+SMTP_HOST: str = os.getenv("SMTP_HOST", "smtp.gmail.com").strip()
+SMTP_PORT: int = int(os.getenv("SMTP_PORT", "587"))
+SMTP_USER: str = os.getenv("SMTP_USER", "").strip()
+SMTP_PASSWORD: str = os.getenv("SMTP_PASSWORD", "").strip()
+SMTP_FROM_EMAIL: str = os.getenv("SMTP_FROM_EMAIL", SMTP_USER).strip()
+
+ADMIN_NOTIFY_PHONE: str = os.getenv("ADMIN_NOTIFY_PHONE", "+917660900899").strip()
+TWILIO_ACCOUNT_SID: str = os.getenv("TWILIO_ACCOUNT_SID", "").strip()
+TWILIO_AUTH_TOKEN: str = os.getenv("TWILIO_AUTH_TOKEN", "").strip()
+TWILIO_FROM_NUMBER: str = os.getenv("TWILIO_FROM_NUMBER", "").strip()
+
+NTFY_TOPIC: str = os.getenv("NTFY_TOPIC", "").strip()

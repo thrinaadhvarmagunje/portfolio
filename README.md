@@ -11,7 +11,19 @@ Full-stack personal portfolio built with **FastAPI**, **PostgreSQL**, **SQLAlche
   - **Deployed Project Prototype Link** (`live_url`) — projects with a live link display a **Live Prototype** badge, and clicking their project image opens the deployed prototype in a new tab
   - Optional GitHub source repository link
 - **Edit & Delete Projects**: Manage existing and upcoming projects directly from the UI when signed in as Admin.
-- **Database-Backed Contact Form & Inbox**: Visitor messages submitted in the **Get In Touch** section are saved in PostgreSQL (`contact_messages`) and viewable via the Admin **Inbox** modal.
+- **Database-Backed Contact Form, Inbox & Instant Alerts**: Visitor messages submitted in the **Get In Touch** section are saved in PostgreSQL (`contact_messages`) and automatically notify the admin via **Email (SMTP)**, **Phone SMS/WhatsApp (Twilio)**, and/or **Mobile Push (`ntfy.sh`)**, with live delivery tracking in the Admin **Inbox** modal.
+
+## Enabling Email & Phone Notifications (Optional)
+
+In your local `.env` or Render Dashboard (**Environment** tab), add any of these:
+
+1. **Email Alerts (Gmail SMTP)**:
+   - Turn on 2-Step Verification on your Google Account and create an **App Password**.
+   - Set `ADMIN_NOTIFY_EMAIL=gunjethrinaadhvarma999@gmail.com`, `SMTP_USER=gunjethrinaadhvarma999@gmail.com`, `SMTP_PASSWORD=<16-char-app-password>`.
+2. **Phone SMS / WhatsApp Alerts (Twilio)**:
+   - Set `ADMIN_NOTIFY_PHONE=+917660900899`, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, and `TWILIO_FROM_NUMBER`.
+3. **Free Phone Push Alerts (`ntfy.sh`)**:
+   - Install the `ntfy` app on your phone, subscribe to a secret topic name, and set `NTFY_TOPIC=<your-secret-topic>`.
 - **Local Resume Download**: Serves `THRINAADH_VARMA_GUNJE_RESUME.pdf` directly from `/resume` (or any updated PDF uploaded in Admin mode).
 
 ## One-Click Deploy on Render (FastAPI + PostgreSQL)

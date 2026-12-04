@@ -115,6 +115,8 @@ const els = {
 
   inboxModal: document.getElementById('inboxModal'),
   inboxList: document.getElementById('inboxList'),
+  notifyChannels: document.getElementById('notifyChannels'),
+  testNotifyBtn: document.getElementById('testNotifyBtn'),
   toastContainer: document.getElementById('toastContainer'),
 };
 
@@ -991,9 +993,31 @@ async function loadUnreadCount() {
   }
 }
 
+async function loadNotificationStatus() {
+  if (!state.isAdmin || !els.notifyChannels) return;
+  try {
+    const res = await fetch('/api/notifications/status', { headers: authHeaders() });
+    if (!res.ok) return;
+    const s = await res.json();
+    const emailPill = `<span class="channel-pill ${s.email_configured ? 'active' : ''}">
+      Email (${escapeHtml(s.email_target || 'unset')}): ${s.email_configured ? 'Active' : 'Needs SMTP env'}
+    </span>`;
+    const smsPill = `<span class="channel-pill ${s.sms_configured ? 'active' : ''}">
+      Phone SMS (${escapeHtml(s.phone_target || 'unset')}): ${s.sms_configured ? 'Active' : 'Needs Twilio env'}
+    </span>`;
+    const pushPill = `<span class="channel-pill ${s.push_configured ? 'active' : ''}">
+      Phone Push (ntfy): ${s.push_configured ? 'Active' : 'Optional'}
+    </span>`;
+    els.notifyChannels.innerHTML = `${emailPill}${smsPill}${pushPill}`;
+  } catch {
+    els.notifyChannels.innerHTML = '<span class="channel-pill">Status unavailable</span>';
+  }
+}
+
 async function openInboxModal() {
   openModal(els.inboxModal);
   els.inboxList.innerHTML = '<p class="modal-hint">Loading messages from PostgreSQL...</p>';
+  loadNotificationStatus();
   try {
     const res = await fetch('/api/contact', { headers: authHeaders() });
     if (res.status === 401) {
@@ -1019,8 +1043,15 @@ async function openInboxModal() {
           <div class="inbox-meta">
             ${escapeHtml(m.email)} &bull; ${escapeHtml(m.phone)}
           </div>
+          <span class="delivery-badge">Alert: ${escapeHtml(m.notification_status || 'saved_in_inbox')}</span>
           <p class="inbox-message">${escapeHtml(m.message)}</p>
           <div class="inbox-actions">
+            <a class="btn btn-secondary btn-sm" href="mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent('Re: Your message on my portfolio')}">
+              <i class="fa-solid fa-reply"></i> Reply Email
+            </a>
+            <a class="btn btn-secondary btn-sm" href="tel:${escapeHtml(m.phone.replace(/\s+/g, ''))}">
+              <i class="fa-solid fa-phone"></i> Call
+            </a>
             ${
               !m.is_read
                 ? `<button type="button" class="btn btn-secondary btn-sm" data-mark-read="${m.id}">Mark Read</button>`
@@ -1106,6 +1137,28 @@ els.adminAuthBtn.addEventListener('click', () => {
 els.editProfileBtn.addEventListener('click', () => requireAdminThen(openProfileModal));
 els.portraitEditBtn.addEventListener('click', () => requireAdminThen(openProfileModal));
 els.inboxBtn.addEventListener('click', () => requireAdminThen(openInboxModal));
+if (els.testNotifyBtn) {
+  els.testNotifyBtn.addEventListener('click', async () => {
+    els.testNotifyBtn.disabled = true;
+    try {
+      const res = await fetch('/api/notifications/test', {
+        method: 'POST',
+        headers: authHeaders(),
+      });
+      if (!res.ok) {
+        showToast(await parseErrorMessage(res, 'Failed to send test alert.'), true);
+        return;
+      }
+      const data = await res.json();
+      showToast(`Alert check: ${data.result}`);
+      await loadNotificationStatus();
+    } catch {
+      showToast('Network error testing alerts.', true);
+    } finally {
+      els.testNotifyBtn.disabled = false;
+    }
+  });
+}
 els.addProjectBtn.addEventListener('click', () => requireAdminThen(() => openProjectModal(null)));
 els.addExperienceBtn.addEventListener('click', () => requireAdminThen(() => openExperienceModal(null)));
 

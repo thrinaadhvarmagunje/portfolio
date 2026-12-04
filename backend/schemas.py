@@ -85,6 +85,7 @@ class ContactOut(BaseModel):
     phone: str
     message: str
     is_read: bool
+    notification_status: str = "saved_in_inbox"
     created_at: datetime
 
 

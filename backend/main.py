@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 import time
 
-from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, UploadFile, status
+from fastapi import BackgroundTasks, Depends, FastAPI, File, Form, HTTPException, Query, UploadFile, status
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import asc, desc, or_, select, text
@@ -25,6 +25,11 @@ from backend.config import (
 )
 from backend.database import Base, SessionLocal, engine, get_db
 from backend.models import ContactMessage, Experience, PortfolioProfile, Project
+from backend.notifications import (
+    dispatch_contact_alerts,
+    get_notification_channel_status,
+    notify_admin_of_contact,
+)
 from backend.schemas import (
     AdminLoginRequest,
     AdminLoginResponse,
@@ -48,6 +53,12 @@ async def lifespan(_app: FastAPI):
     try:
         db.execute(text("ALTER TABLE projects ADD COLUMN IF NOT EXISTS image_bytes BYTEA"))
         db.execute(text("ALTER TABLE projects ADD COLUMN IF NOT EXISTS image_mime VARCHAR(100)"))
+        db.execute(
+            text(
+                "ALTER TABLE contact_messages ADD COLUMN IF NOT EXISTS "
+                "notification_status VARCHAR(255) NOT NULL DEFAULT 'saved_in_inbox'"
+            )
+        )
         db.commit()
         seed_existing_projects(db)
         seed_profile_and_experiences(db)
@@ -568,19 +579,40 @@ def delete_experience(exp_id: int, db: Session = Depends(get_db)) -> None:
 @app.post("/api/contact", response_model=ContactOut, status_code=status.HTTP_201_CREATED)
 def submit_contact_message(
     payload: ContactCreate,
+    background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
 ) -> ContactMessage:
-    """Persist a visitor contact form submission in PostgreSQL."""
+    """Persist a visitor contact form submission in PostgreSQL and notify the admin."""
     msg = ContactMessage(
         name=payload.name,
         email=payload.email,
         phone=payload.phone,
         message=payload.message,
+        notification_status="pending",
     )
     db.add(msg)
     db.commit()
     db.refresh(msg)
+    background_tasks.add_task(notify_admin_of_contact, msg.id)
     return msg
+
+
+@app.get("/api/notifications/status", dependencies=[Depends(require_admin)])
+def notification_status() -> dict[str, object]:
+    """Return configured email/phone/push notification channel status."""
+    return get_notification_channel_status()
+
+
+@app.post("/api/notifications/test", dependencies=[Depends(require_admin)])
+def send_test_notification() -> dict[str, str]:
+    """Send a test alert across all configured notification channels."""
+    result = dispatch_contact_alerts(
+        name="Portfolio Test Alert",
+        sender_email="noreply@portfolio.local",
+        phone="+91 7660900899",
+        message="This is a test notification verifying your email/phone alerts are active.",
+    )
+    return {"result": result}
 
 
 @app.get(

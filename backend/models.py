@@ -47,6 +47,9 @@ class ContactMessage(Base):
     phone: Mapped[str] = mapped_column(String(50), nullable=False)
     message: Mapped[str] = mapped_column(Text, nullable=False)
     is_read: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    notification_status: Mapped[str] = mapped_column(
+        String(255), nullable=False, default="saved_in_inbox"
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         server_default=func.now(),

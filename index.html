@@ -1044,8 +1044,20 @@
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
-      <div id="inboxList" class="modal-body inbox-list">
-        <p class="modal-hint">Loading messages...</p>
+      <div class="modal-body">
+        <div id="notifyBanner" class="notify-banner">
+          <div class="notify-banner-info">
+            <strong><i class="fa-solid fa-bell"></i> Instant Admin Alerts</strong>
+            <div id="notifyChannels" class="notify-channels">Checking configured channels...</div>
+          </div>
+          <button id="testNotifyBtn" type="button" class="btn btn-secondary btn-sm">
+            <i class="fa-solid fa-paper-plane"></i>
+            <span>Test Alert</span>
+          </button>
+        </div>
+        <div id="inboxList" class="inbox-list">
+          <p class="modal-hint">Loading messages...</p>
+        </div>
       </div>
     </div>
   </div>
