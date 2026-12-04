@@ -314,24 +314,63 @@ function initGSAPScrollAnimations() {
     });
   });
 
-  // 3. Chapter section headers & topbars
+  // 3. Chapter section headers, split-word title reveal & tracking eyebrow animation
+  document.querySelectorAll('.section-title').forEach((titleEl) => {
+    if (titleEl.dataset.wordsSplit) return;
+    titleEl.dataset.wordsSplit = '1';
+    const rawText = titleEl.textContent.trim();
+    titleEl.innerHTML = rawText
+      .split(/\s+/)
+      .map((word) => `<span class="title-word-mask"><span class="title-word">${escapeHtml(word)}</span></span>`)
+      .join(' ');
+  });
+
   gsap.utils.toArray('.section-header, .projects-topbar').forEach((header) => {
-    gsap.fromTo(
-      header,
-      { y: 42, opacity: 0 },
-      {
-        y: 0,
-        opacity: 1,
-        duration: 0.8,
-        ease: 'power3.out',
-        scrollTrigger: {
-          trigger: header,
-          start: 'top 86%',
-          end: 'top 50%',
-          toggleActions: 'play none none reverse',
+    const eyebrow = header.querySelector('.section-eyebrow');
+    const words = header.querySelectorAll('.title-word');
+    const subtitle = header.querySelector('.section-subtitle, .section-hint');
+
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: header,
+        start: 'top 86%',
+        toggleActions: 'play none none reverse',
+      },
+    });
+
+    if (eyebrow) {
+      tl.fromTo(
+        eyebrow,
+        { opacity: 0, letterSpacing: '0.32em', y: 12 },
+        { opacity: 1, letterSpacing: '0.14em', y: 0, duration: 0.55, ease: 'power3.out' },
+        0
+      );
+    }
+
+    if (words.length > 0) {
+      tl.fromTo(
+        words,
+        { yPercent: 115, opacity: 0, rotateZ: 2 },
+        {
+          yPercent: 0,
+          opacity: 1,
+          rotateZ: 0,
+          duration: 0.65,
+          stagger: 0.055,
+          ease: 'power3.out',
         },
-      }
-    );
+        0.08
+      );
+    }
+
+    if (subtitle) {
+      tl.fromTo(
+        subtitle,
+        { y: 16, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.55, ease: 'power2.out' },
+        0.24
+      );
+    }
   });
 
   // 4. About left & right panels cinematic glide
@@ -1711,6 +1750,66 @@ els.contactForm.addEventListener('submit', async (e) => {
   }
 });
 
+function animateHeroTypography() {
+  if (isReducedMotion()) return;
+
+  // Typewriter reveal on the hero status badge after the intro curtain opens
+  const badge = els.heroStatusBadge;
+  if (badge && !badge.dataset.typedOnce) {
+    badge.dataset.typedOnce = '1';
+    const fullText = badge.textContent.trim();
+    badge.textContent = '';
+    const textSpan = document.createElement('span');
+    const caret = document.createElement('span');
+    caret.className = 'type-caret';
+    caret.setAttribute('aria-hidden', 'true');
+    badge.appendChild(textSpan);
+    badge.appendChild(caret);
+
+    let idx = 0;
+    const startTyping = () => {
+      const timer = setInterval(() => {
+        idx += 1;
+        textSpan.textContent = fullText.slice(0, idx);
+        if (idx >= fullText.length) {
+          clearInterval(timer);
+          setTimeout(() => caret.remove(), 2200);
+        }
+      }, 24);
+    };
+    setTimeout(startTyping, 120);
+  }
+
+  // Smooth metric count-up animation
+  document.querySelectorAll('.hero-metrics .metric-item strong').forEach((el) => {
+    const raw = el.textContent.trim();
+    const match = raw.match(/^(\d+(?:\.\d+)?)(.*)$/);
+    if (!match) return;
+    const targetVal = parseFloat(match[1]);
+    const suffix = match[2] || '';
+    const isDecimal = match[1].includes('.');
+    const duration = 900;
+    const startTime = performance.now();
+
+    const step = (now) => {
+      if (now < startTime) {
+        requestAnimationFrame(step);
+        return;
+      }
+      const t = Math.min((now - startTime) / duration, 1);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const current = targetVal * eased;
+      el.textContent = `${isDecimal ? current.toFixed(1) : Math.round(current)}${suffix}`;
+      if (t < 1) {
+        requestAnimationFrame(step);
+      } else {
+        el.textContent = raw;
+      }
+    };
+    requestAnimationFrame(step);
+  });
+}
+
 // Initialize on load
 (async function init() {
   initCinematicIntro();
@@ -1722,4 +1821,5 @@ els.contactForm.addEventListener('submit', async (e) => {
   bindSpotlightCards();
   await verifyExistingSession();
   await Promise.all([loadProfile(), loadProjects(), loadExperiences()]);
+  animateHeroTypography();
 })();
